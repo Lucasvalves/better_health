@@ -1,22 +1,26 @@
 .page {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-sora);
+  background-color: #243e66;
 
   .backgroundImage {
-    width: 100vw;
-    height: 100vh;
-    position: relative;
+    position: fixed;
+    inset: 0;
     z-index: 0;
+    background-color: #243e66;
 
     .bgImage {
       object-fit: cover;
       z-index: -1;
-      animation: zoomOut 8s ease-out forwards;
       transform: scale(1.2);
+    }
+
+    .bgReady {
+      animation: zoomOut 8s ease-out forwards;
     }
 
     @keyframes zoomOut {
@@ -55,22 +59,12 @@
 
   .formWrapper {
     z-index: 1;
-    position: absolute;
-
-    @media (max-width: 480px) {
-      width: 90%;
-      display: flex;
-      align-items: center;
-
-      .container {
-        width: 100%;
-        background-color: red;
-      }
-    }
+    position: relative;
+    width: min(460px, 92%);
 
     .container {
       background-color: #c9c9c948;
-      width: 460px;
+      width: 100%;
       min-height: 380px;
       border-radius: 20px;
       display: flex;

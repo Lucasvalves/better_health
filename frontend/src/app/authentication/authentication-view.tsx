@@ -7,6 +7,7 @@ import LoginForm from './components/login-form'
 import { useAuthenticationModel } from './authentication-model'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
 
 export const AuthenticationView = (
   methods: ReturnType<typeof useAuthenticationModel>
@@ -30,6 +31,7 @@ export const AuthenticationView = (
     setTouchedLogin,
     fieldErrorsLogin
   } = methods
+  const [backgroundReady, setBackgroundReady] = useState(false)
 
   return (
     <div className={styles.page}>
@@ -38,8 +40,10 @@ export const AuthenticationView = (
           src="/bg-login.png"
           alt=""
           priority
+          unoptimized
           fill
-          className={styles.bgImage}
+          className={`${styles.bgImage} ${backgroundReady ? styles.bgReady : ''}`}
+          onLoad={() => setBackgroundReady(true)}
         />
         <Link href="/">
           <div className={styles.logo} />
