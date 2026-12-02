@@ -3,6 +3,7 @@ export type Patient = {
   name: string
   cpf: string
   phone: string
+  email: string
 }
 
 export type CreaetPatient = {

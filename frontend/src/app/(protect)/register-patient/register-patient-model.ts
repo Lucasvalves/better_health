@@ -26,7 +26,8 @@ export const useRegisterPatientModel = (props: PatientServiceRegistry) => {
   const [createPatientPayload, setCreatePatientPayload] = useState<Patient>({
     name: '',
     cpf: '',
-    phone: ''
+    phone: '',
+    email: ''
   })
 
   const { mutate: createPatient } = useMutation<
@@ -58,14 +59,15 @@ export const useRegisterPatientModel = (props: PatientServiceRegistry) => {
     const token = Cookies.get('token')
     createPatient({ body: createPatientPayload, token })
 
-    setCreatePatientPayload({ name: '', cpf: '', phone: '' })
+    setCreatePatientPayload({ name: '', cpf: '', phone: '', email: '' })
   }
 
   const handleReset = () => {
     setCreatePatientPayload({
       name: '',
       cpf: '',
-      phone: ''
+      phone: '',
+      email: ''
     })
   }
 

@@ -25,6 +25,7 @@ model Patients {
   name         String
   cpf          String         @unique
   phone        String         @default("")
+  email        String         @default("")
   user_id      String         @default("")
   Users        Users          @relation(fields: [user_id], references: [id])
   Appointments Appointments[]

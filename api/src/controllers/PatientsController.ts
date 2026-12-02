@@ -11,7 +11,7 @@ class PatientsController {
 		response: Response,
 		next: NextFunction
 	): Promise<void> {
-		const { name, cpf, phone } = request.body
+		const { name, cpf, phone, email } = request.body
 		const { user_id } = request
 
 		try {
@@ -20,6 +20,7 @@ class PatientsController {
 				cpf,
 				user_id,
 				phone,
+				email,
 			})
 			response.status(201).json(result)
 		} catch (error) {
@@ -72,7 +73,7 @@ class PatientsController {
 		response: Response,
 		next: NextFunction
 	): Promise<void> {
-		const { name, cpf, phone } = request.body
+		const { name, cpf, phone, email } = request.body
 		const { id } = request.params
 
 		try {
@@ -81,6 +82,7 @@ class PatientsController {
 				name,
 				cpf,
 				phone,
+				email,
 			})
 
 			response.status(200).json(result)

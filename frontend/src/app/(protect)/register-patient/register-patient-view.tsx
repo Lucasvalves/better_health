@@ -58,6 +58,18 @@ export default function RegisterPatientView(
               }
               value={createPatientPayload.phone}
             />
+            <AppInput
+              id="email"
+              label="Email"
+              placeholder="paciente@email.com"
+              onChange={(e) =>
+                setCreatePatientPayload({
+                  ...createPatientPayload,
+                  email: e.target.value
+                })
+              }
+              value={createPatientPayload.email}
+            />
             <ButtonGroup
               rightButtonClick={handleReset}
               rightButtonLabel="Cancelar"

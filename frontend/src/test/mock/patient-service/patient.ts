@@ -11,7 +11,8 @@ export class InMemoryCreatePatientService
     const patientBody: CreatePatientBody = {
       name: body.name,
       cpf: body.cpf,
-      phone: body.phone
+      phone: body.phone,
+      email: body.email
     }
 
     return {

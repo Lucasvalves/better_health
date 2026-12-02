@@ -36,7 +36,8 @@ export class InMemoryGetPatientByCPFService
       id: 'patient-id',
       name: 'John Patient',
       cpf,
-      phone: '(11) 99999-9999'
+      phone: '(11) 99999-9999',
+      email: 'john.patient@example.com'
     }
   }
 }

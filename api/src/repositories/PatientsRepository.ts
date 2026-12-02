@@ -2,23 +2,22 @@ import { prisma } from '../database/prisma'
 import { ICreate, IUpdate } from '../interfaces/PatientsInterface'
 
 class PatientsRepository {
-	async create({ name, cpf, user_id, phone }: ICreate) {
-		//create patient
+	async create({ name, cpf, user_id, phone, email }: ICreate) {
 		const result = await prisma.patients.create({
 			data: {
 				name,
 				cpf,
 				user_id,
 				phone,
+				email,
 			},
 			include: {
-				Users: true, // Include user data in the returned object
+				Users: true,
 			},
 		})
 		return result
 	}
 	async findByCpf(cpf: string) {
-		//buscando paciente especifico pelo cpf
 		const patient = await prisma.patients.findFirst({
 			where: { cpf },
 		})
@@ -26,19 +25,16 @@ class PatientsRepository {
 		return patient
 	}
 	async findAll() {
-		//buscando todos pacientes cadastrado por o mesmo usuario
 		const pacinets = await prisma.patients.findMany()
 		return pacinets
 	}
 	async findPatient(id: string) {
-		//buscando um paciente especifico
 		const pacinets = await prisma.patients.findFirst({
 			where: { id },
 		})
 		return pacinets
 	}
 	async findByPhone(id: string, phone: string) {
-		//buscando paciente especifico pelo cpf
 		const patient = await prisma.patients.findFirst({
 			where: { id, phone },
 		})
@@ -46,13 +42,14 @@ class PatientsRepository {
 		return patient
 	}
 
-	async updateAllData({ id, name, cpf, phone }: IUpdate) {
+	async updateAllData({ id, name, cpf, phone, email }: IUpdate) {
 		const result = await prisma.patients.update({
 			where: { id },
 			data: {
 				name,
 				cpf,
 				phone,
+				email,
 			},
 		})
 		return result

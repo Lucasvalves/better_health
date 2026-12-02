@@ -29,6 +29,7 @@ import {
 	normalize,
 } from '../utils/util'
 import { PatientsRepository } from '../repositories/PatientsRepository'
+//import { appointmentQueue } from '../queues/appointmentQueue'
 
 class AppointmentsServices {
 	private appointmentsRepository: AppointmentsRepository
@@ -107,6 +108,16 @@ class AppointmentsServices {
 			doctors_id,
 			date,
 		})
+
+		// if (patients.email) {
+		// 	await appointmentQueue.add('send-confirmation', {
+		// 		patientName: patients.name,
+		// 		patientEmail: patients.email,
+		// 		doctorName: doctors!.name,
+		// 		specialty: specialty.name,
+		// 		date: date.toISOString(),
+		// 	})
+		// }
 
 		return result
 	}

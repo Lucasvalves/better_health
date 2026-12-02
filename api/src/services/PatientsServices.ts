@@ -7,7 +7,7 @@ class PatientsServices {
 	constructor() {
 		this.patientsRepository = new PatientsRepository()
 	}
-	async create({ name, cpf, user_id, phone }: ICreate) {
+	async create({ name, cpf, user_id, phone, email }: ICreate) {
 		const findByPatient = await this.patientsRepository.findByCpf(cpf)
 
 		if (findByPatient) throw new Error('This CPF already exists')
@@ -17,6 +17,7 @@ class PatientsServices {
 			cpf,
 			user_id,
 			phone,
+			email,
 		})
 
 		return create
@@ -28,8 +29,6 @@ class PatientsServices {
 	}
 	async findPatientsById(id: string) {
 		const result = await this.patientsRepository.findPatient(id)
-		console.log(result);
-
 
 		if (!result) throw new Error("Patient doens't exists")
 
@@ -42,22 +41,18 @@ class PatientsServices {
 
 		return result
 	}
-	async update({ id, name, cpf, phone }: IUpdate) {
+	async update({ id, name, cpf, phone, email }: IUpdate) {
 		const findPhone = await this.patientsRepository.findByPhone(id, phone)
 
 		const findPatientsById = await this.patientsRepository.findPatient(id)
 
-		//verificando se o novo CPF informado é diferente do cadastrado do paciente
 		if (findPatientsById?.cpf != cpf) {
 			const findByPatient = await this.patientsRepository.findByCpf(cpf)
 			const findPhone = await this.patientsRepository.findByPhone(id, phone)
 
-			//verificando se esse CPF informado não pertence a outro paciente
 			if (findByPatient) {
 				throw new Error('This CPF was registered for another patient')
 			}
-			/*Verificando se o telefone é o mesmo do já cadastrado se for
-			atualiza só os outros dados*/
 			if (findPhone) {
 				const result = await this.patientsRepository.updateCpfAndName(
 					id,
@@ -66,21 +61,19 @@ class PatientsServices {
 				)
 				return result
 			}
-			//Atualizando todos os dados
 			const result = await this.patientsRepository.updateAllData({
 				id,
 				name,
 				cpf,
 				phone,
+				email,
 			})
 
 			return result
 		}
 
-		//Verificando se o telefone é o mesmo do já cadastrado
 		if (findPhone) throw new Error('Phone number is the same')
 
-		//Atualizando só o telefone
 		const result = await this.patientsRepository.updatePhone(id, phone)
 
 		return result

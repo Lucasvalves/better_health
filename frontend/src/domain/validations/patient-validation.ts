@@ -7,5 +7,6 @@ export const PatientSchema = z.object({
     .refine((v) => v.replace(/\D/g, '').length === 11, 'CPF inválido.'),
   phone: z
     .string()
-    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Telefone inválido.')
+    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Telefone inválido.'),
+  email: z.string().min(1, 'O email é obrigatório.').email('Email inválido.')
 })
