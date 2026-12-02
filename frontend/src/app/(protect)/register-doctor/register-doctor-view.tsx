@@ -19,7 +19,7 @@ export default function RegisterDoctorView(
   return (
     <div className={styles.page}>
       <div>
-        <p className={styles.title}>Cadastrar Médico</p>
+        <h1 className={styles.title}>Cadastrar Médico</h1>
       </div>
       <div className={styles.formWrapper}>
         <form onSubmit={handleCreateDoctor}>
@@ -28,7 +28,6 @@ export default function RegisterDoctorView(
               id="name"
               label="Nome"
               placeholder="Amanda Teixeira"
-              className={styles.inputContainer}
               onChange={(e) =>
                 setCreateDoctorPayload({
                   ...createDoctorPayload,
@@ -41,7 +40,6 @@ export default function RegisterDoctorView(
               id="crm"
               label="CRM"
               placeholder="1234"
-              className={styles.inputContainer}
               onChange={(e) =>
                 setCreateDoctorPayload({
                   ...createDoctorPayload,

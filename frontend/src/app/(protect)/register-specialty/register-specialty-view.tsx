@@ -15,7 +15,7 @@ export default function RegisterSpecialtyView(methods: ReturnType<typeof useRegi
   return (
     <div className={styles.page}>
       <div>
-        <p className={styles.title}>Cadastrar Especialidade</p>
+        <h1 className={styles.title}>Cadastrar Especialidade</h1>
       </div>
       <div className={styles.formWrapper}>
         <form onSubmit={handleCreateSpecialty}>
@@ -23,7 +23,6 @@ export default function RegisterSpecialtyView(methods: ReturnType<typeof useRegi
             <AppInput
               label="Nome"
               placeholder="Oftamologista"
-              className={styles.inputContainer}
               onChange={(e) => setSpecialtyName(e.target.value)}
               value={specialtyName}
             />

@@ -17,7 +17,7 @@ export default function RegisterPatientView(
   return (
     <div className={styles.page}>
       <div>
-        <p className={styles.title}>Cadastrar Paciente</p>
+        <h1 className={styles.title}>Cadastrar Paciente</h1>
       </div>
       <div className={styles.formWrapper}>
         <form onSubmit={handleCreatePatient}>
@@ -26,7 +26,6 @@ export default function RegisterPatientView(
               id="name"
               label="Nome"
               placeholder="Pablo Rocha"
-              className={styles.inputContainer}
               onChange={(e) =>
                 setCreatePatientPayload({
                   ...createPatientPayload,
@@ -39,7 +38,6 @@ export default function RegisterPatientView(
               id="cpf"
               label="CPF"
               placeholder="000.000.00-00"
-              className={styles.inputContainer}
               onChange={(e) =>
                 setCreatePatientPayload({
                   ...createPatientPayload,
@@ -52,7 +50,6 @@ export default function RegisterPatientView(
               id="phone"
               label="Telefone"
               placeholder="(71)99887-3114"
-              className={styles.inputContainer}
               onChange={(e) =>
                 setCreatePatientPayload({
                   ...createPatientPayload,

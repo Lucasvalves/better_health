@@ -23,7 +23,7 @@ export default function EditProfileView(
   return (
     <div className={styles.page}>
       <div>
-        <p className={styles.title}>Editar Perfil</p>
+        <h1 className={styles.title}>Editar Perfil</h1>
       </div>
       <form
         onSubmit={handleUpdateUser}
@@ -58,7 +58,6 @@ export default function EditProfileView(
             placeholder="******"
             type="password"
             onChange={(e) => handleChange('oldPassword', e.target.value)}
-            className={styles.inputContainer}
             value={updateUserPayload.oldPassword || ''}
           />
           <AppInput
@@ -67,7 +66,6 @@ export default function EditProfileView(
             placeholder="******"
             type="password"
             onChange={(e) => handleChange('newPassword', e.target.value)}
-            className={styles.inputContainer}
             value={updateUserPayload.newPassword || ''}
           />
 
