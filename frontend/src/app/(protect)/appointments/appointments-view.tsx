@@ -34,9 +34,9 @@ export default function AppointmentsView(
   return (
     <div className={styles.page}>
       <div>
-        <p className={styles.title}>
+        <h1 className={styles.title}>
           Bem Vindo, <span> {userName || 'Usuário'}!</span>
-        </p>
+        </h1>
         <p className={styles.desc}>Inicie uma marcação!</p>
       </div>
 
@@ -113,14 +113,18 @@ export default function AppointmentsView(
                   <p>Horários Disponiveis</p>
 
                   {availableTimes.length === 0 && selectedDate && (
-                    <p>Nenhum horário disponível neste dia.</p>
+                    <p className={styles.emptyTimes}>
+                      Nenhum horário disponível neste dia.
+                    </p>
                   )}
                   {availableTimes.length === 0 &&
                     selectedDate === undefined && (
-                      <p>Selecione uma especialidade.</p>
+                      <p className={styles.emptyTimes}>
+                        Selecione uma especialidade e uma data.
+                      </p>
                     )}
 
-                  <span>
+                  <div className={styles.times}>
                     {availableTimes.map((time) => (
                       <button
                         type="button"
@@ -130,12 +134,13 @@ export default function AppointmentsView(
                             ? styles.selectedTime
                             : styles.time
                         }
+                        aria-pressed={time === selectedTime}
                         onClick={() => setSelectedTime(time)}
                       >
                         {time}
                       </button>
                     ))}
-                  </span>
+                  </div>
                 </div>
               </div>
             </div>

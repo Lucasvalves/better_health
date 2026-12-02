@@ -1,244 +1,146 @@
+@use '../../../styles/page' as *;
+
 .page {
-  width: 100vw;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--primary-color);
-  background-color: var(--secondary-color);
-  font-family: var(--font-poppins);
-  position: relative;
-
-  >div {
-    width: 100%;
-
-    .title {
-      font-size: var(--font-size-h2);
-      font-weight: 400;
-
-      >span {
-        font-weight: 600;
-      }
-
-    }
-
-    .desc {
-      margin-top: 10px;
-      font-size: 1.1rem;
-    }
-
-  }
+  @include page-base;
 
   form {
     width: 100%;
+  }
 
-    .container {
+  .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 40px;
+    margin-top: 28px;
+    align-items: start;
+  }
+
+  .wrapperLeft {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .customSelect {
+    width: 100%;
+  }
+
+  .wrapperRight {
+    > label {
+      @include field-label;
+    }
+
+    .pickerContainer {
+      @include calendar-card;
       display: flex;
       flex-direction: row;
-      width: 100%;
-      margin-top: 40px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
 
-      .wrapperLeft {
-        width: 50%;
-        font-weight: 500;
-        display: flex;
-        flex-direction: column;
-        gap: 30;
+    .picker {
+      padding: 8px 12px;
+      margin: 0 auto;
+    }
 
+    .containerTime {
+      flex: 1;
+      min-width: 200px;
+      padding: 16px;
+      border-left: 1px solid var(--border-color);
+      max-height: 380px;
+      overflow-y: auto;
+    }
 
-        .customSelect {
-          width: 75%;
+    .timeList {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      > p {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+
+      .emptyTimes {
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+
+      .times {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+        gap: 8px;
+      }
+
+      .time,
+      .selectedTime {
+        min-height: var(--control-height);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        background-color: var(--secondary-color);
+        color: var(--primary-color);
+        font-family: inherit;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+
+        &:hover {
+          background-color: var(--primary-soft);
+          border-color: var(--primary-color);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--focus-ring);
         }
       }
 
-      .wrapperRight {
-        width: 50%;
-        font-weight: 500;
+      .selectedTime {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--secondary-color);
+        font-weight: 600;
 
-        .pickerContainer {
-          background-color: white;
-          border-radius: 8px;
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-          color: var(--font-color-gray);
-          font-family: 'Arial', sans-serif;
-          display: flex;
-          flex-direction: row;
-          margin-top: 5px;
-
-          .picker {
-            padding: 0 1rem;
-            width: 100%;
-            margin: auto;
-
-            .day {
-              border-radius: 50%;
-              transition: background-color 0.2s;
-
-              &:hover:not(.disabled, .selected) {
-                background-color: #f0f0f0;
-              }
-            }
-
-            .selected {
-              background-color: var(--blue) !important;
-              color: white !important;
-            }
-
-            .today {
-              background-color: var(--gray-300);
-              color: var(--secondary-color) !important;
-
-              :hover {
-                color: var(--gray-300);
-              }
-            }
-
-            p {
-              margin-bottom: 10px;
-              text-align: center;
-              margin-top: 1rem;
-            }
-
-          }
-
-          .containerTime {
-            border-left: 1px solid var(--primary-color);
-            text-align: center;
-            font-weight: bold;
-
-            .timeList {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 8px;
-              margin-left: 12px;
-
-              span {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
-                list-style: none;
-                height: 80%;
-                overflow-y: auto;
-                min-height: 0;
-                align-content: flex-start;
-              }
-
-              &::-webkit-scrollbar {
-                width: 8px;
-                height: 100px;
-              }
-
-              &::-webkit-scrollbar-track {
-                background: #f0f0f0;
-                border-radius: 8px;
-              }
-
-              &::-webkit-scrollbar-thumb {
-                background: #2c5184be;
-                border-radius: 8px;
-              }
-
-              &::-webkit-scrollbar-thumb:hover {
-                background: #2c5084;
-              }
-
-              p {
-                margin-top: 13px;
-              }
-
-              .time {
-                background: #ffffff;
-                border: 1px solid var(--primary-color);
-                border-radius: 5px;
-                color: var(--primary-color);
-                cursor: pointer;
-                overflow-y: auto;
-                min-height: 0;
-                font-weight: normal;
-
-                &:hover {
-                  background-color: #2c518410;
-                  transition: background-color 0.5s;
-                }
-
-                @media (max-width: 768px) {
-                  ul {
-                    grid-template-columns: repeat(2, 1fr) !important;
-                  }
-                }
-              }
-
-              .selectedTime {
-                background-color: var(--blue);
-                color: white;
-                border-color: var(--blue);
-                font-weight: bold;
-                border-radius: 5px;
-              }
-
-            }
-
-            @media (max-width: 768px) {
-              ul {
-                grid-template-columns: repeat(2, 1fr) !important;
-              }
-            }
-          }
+        &:hover {
+          background-color: var(--primary-dark);
         }
       }
+    }
+  }
 
-      @media (max-width: 768px) {
-        display: flex;
-        flex-direction: column;
-        margin-bottom: 30px;
+  .wrapperCenter {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+  }
 
-        .wrapperLeft,
-        .wrapperRight {
-          width: 100%;
-        }
+  @media (max-width: 900px) {
+    .container {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
 
-        .wrapperLeft {
-          .customSelect {
-            width: 100%;
-          }
-        }
-
-        .wrapperRight {
-          .pickerContainer {
-            display: flex;
-            flex-direction: column;
-
-            .containerTime {
-              border-top: 1px solid var(--primary-color);
-              border-left: none;
-
-              .timeList {
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                margin-left: 0px;
-
-                span {
-                  width: 100%;
-                  margin: auto;
-                  margin-bottom: 10px;
-                  display: flex;
-                  align-content: normal;
-                }
-              }
-            }
-          }
-        }
-
-      }
+    .wrapperLeft {
+      max-width: none;
     }
 
     .wrapperCenter {
-      width: 100%;
-      display: flex;
-      align-items: end;
       justify-content: center;
-      margin-bottom: 20px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .wrapperRight .pickerContainer {
+      flex-direction: column;
+
+      .containerTime {
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+        max-height: none;
+      }
     }
   }
 }
