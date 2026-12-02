@@ -4,14 +4,14 @@
   background-color: var(--secondary-color);
   color: var(--primary-color);
   font-family: var(--font-poppins);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(44, 80, 132, 0.2);
+  border: 1px solid var(--border-color);
 
   &.page {
     width: 100%;
-    height: 560px;
+    height: min(560px, calc(100dvh - 160px));
+    min-height: 420px;
   }
 
   &.widget {
@@ -59,10 +59,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
+      width: var(--control-height);
+      height: var(--control-height);
       border: none;
-      border-radius: 50%;
+      border-radius: var(--radius-md);
       background: transparent;
       color: var(--secondary-color);
       cursor: pointer;
@@ -105,8 +105,9 @@
           border: 1px solid var(--primary-color);
           background-color: var(--secondary-color);
           color: var(--primary-color);
-          border-radius: 20px;
-          padding: 8px 14px;
+          border-radius: var(--radius-md);
+          min-height: var(--control-height);
+          padding: 0 14px;
           font-family: inherit;
           font-size: 0.85rem;
           cursor: pointer;
@@ -147,7 +148,7 @@
         background-color: var(--secondary-color);
         color: var(--black);
         border-bottom-left-radius: 4px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        border: 1px solid var(--border-color);
       }
 
       &.typing {
@@ -177,7 +178,10 @@
     .error {
       align-self: center;
       font-size: 0.85rem;
-      color: #b3261e;
+      color: var(--error-color);
+      background-color: var(--error-soft);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
       text-align: center;
     }
   }
@@ -193,7 +197,6 @@
     input {
       flex: 1;
       min-width: 0;
-      border: none;
       outline: none;
       background-color: var(--gray-50);
       border-radius: var(--border-radius-input);
@@ -202,10 +205,16 @@
       font-size: 1rem;
       color: var(--primary-color);
 
+      border: 1px solid var(--border-color);
+
+      &:focus-visible {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: var(--focus-ring);
+      }
+
       &::placeholder {
-        color: #8a87ac;
-        font-style: italic;
-        font-size: 14px;
+        color: var(--gray-300);
       }
     }
 
@@ -213,18 +222,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
-      height: 44px;
+      width: var(--control-height);
+      height: var(--control-height);
       border: none;
-      border-radius: 50%;
+      border-radius: var(--radius-md);
       background-color: var(--primary-color);
       color: var(--secondary-color);
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 
       &:hover:not(:disabled) {
-        opacity: 0.9;
+        background-color: var(--primary-dark);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
       }
 
       &:disabled {
