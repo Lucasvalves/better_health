@@ -1,5 +1,5 @@
 'use client'
-import { ChangeEvent, FocusEvent, useState } from 'react'
+import { ChangeEvent, FocusEvent, useId, useState } from 'react'
 import style from './page.module.scss'
 import { BsEye, BsEyeSlash } from 'react-icons/bs'
 import { Condition } from '../../Condition'
@@ -23,6 +23,7 @@ export default function AuthInput({
   error
 }: Props) {
   const [showPassword, setShowPassword] = useState(false)
+  const errorId = useId()
 
   const handleTogglePassword = () => {
     setShowPassword((prev) => !prev)
@@ -40,11 +41,14 @@ export default function AuthInput({
           onChange={onChange}
           onBlur={onBlur}
           value={value}
-          aria-describedby={error ? `${placeholder}-error` : undefined}
+          aria-label={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
         />
         <Condition when={type === 'password'}>
           <button
             title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
             type="button"
             className={style.iconButton}
             onClick={handleTogglePassword}
@@ -60,7 +64,7 @@ export default function AuthInput({
       </div>
       <Condition when={!!error}>
         <span
-          id={`${placeholder}-error`}
+          id={errorId}
           className={style.errorText}
           role="alert"
         >

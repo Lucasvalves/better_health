@@ -37,7 +37,7 @@ export default function AppInput({
     <div className={style.container}>
       {label && <label htmlFor={id}>{label}</label>}
 
-      <div className={`${style.inputContainer} ${className}`}>
+      <div className={`${style.inputContainer} ${className ?? ""}`}>
         <input
           id={id}
           type={
@@ -53,6 +53,7 @@ export default function AppInput({
         <Condition when={type === 'password'}>
           <button
             title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
             type="button"
             className={style.iconButton}
             onClick={handleTogglePassword}
