@@ -43,7 +43,7 @@ class InMemoryGetAppointmentsPatientService
       patients_id: patient_id,
       specialties_id: 'specialty-id-1',
       doctors_id: 'doctor-id-1',
-      Doctor: {
+      Doctors: {
         id: 'doctor-id-1',
         name: 'Dr. John Doe',
         crm: 'CRM12345',
@@ -132,7 +132,7 @@ describe('SearchAppointmentsView Component', () => {
       expect(
         screen.getByLabelText('Insira CPF do paciente')
       ).toBeInTheDocument()
-      expect(screen.getByLabelText('Nome  do paciente')).toBeInTheDocument()
+      expect(screen.getByLabelText('Nome do paciente')).toBeInTheDocument()
       expect(screen.getByText('Data')).toBeInTheDocument()
       expect(screen.getByText('Especialidade')).toBeInTheDocument()
       expect(screen.getByText('Médico')).toBeInTheDocument()
