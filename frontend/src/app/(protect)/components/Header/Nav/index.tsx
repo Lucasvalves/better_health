@@ -1,15 +1,18 @@
 'use client'
 
-import { enumsRoutes } from '@/shared/enums/enumsRoutes'
 import styles from './page.module.scss'
 import { useHeaderModel } from '../header-model'
+import { mainLinks, profileLinks } from '../links'
+import { enumsRoutes } from '@/shared/enums/enumsRoutes'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { CgProfile } from 'react-icons/cg'
 import { useEffect, useRef, useState } from 'react'
 import { FiLogOut } from 'react-icons/fi'
 
 export const Nav = () => {
   const { logout } = useHeaderModel()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
   const profileRef = useRef<HTMLDivElement>(null)
@@ -24,46 +27,72 @@ export const Nav = () => {
       }
     }
 
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [])
 
-  return (
-    <nav className={styles.container}>
-      <Link href={enumsRoutes.HOME}>Assistente</Link>
-      <Link href={enumsRoutes.APPOINTMENTS}>Realizar Agendamento</Link>
-      <Link href={enumsRoutes.SEARCH_APPOINTMENTS}>Buscar Agendamentos</Link>
-      <Link href={enumsRoutes.SCHEDULE}>Montar Agenda</Link>
-      <div className={styles.profile} ref={profileRef}>
-        <div className={styles.dropdown} onClick={() => setOpen(!open)}>
-          <span>
-            <CgProfile size={18} />
-            Perfil
-          </span>
+  const isActive = (href: string) =>
+    href === enumsRoutes.HOME ? pathname === href : pathname.startsWith(href)
 
-          <ul className={`${styles.dropdownMenu} ${open && styles.open}`}>
-            <Link href={enumsRoutes.REGISTER_DOCTOR}>
-              <li className={styles.dropdownMenuItem}>Cadastrar Médico</li>
+  return (
+    <nav className={styles.container} aria-label="Principal">
+      {mainLinks.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          className={styles.link}
+          aria-current={isActive(href) ? 'page' : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+      <div className={styles.profile} ref={profileRef}>
+        <button
+          type="button"
+          className={styles.profileButton}
+          onClick={() => setOpen((prev) => !prev)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+        >
+          <CgProfile size={18} />
+          Perfil
+        </button>
+
+        <ul
+          className={`${styles.dropdownMenu} ${open ? styles.open : ''}`}
+          hidden={!open}
+        >
+          {profileLinks.map(({ href, label }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className={styles.dropdownMenuItem}
+                aria-current={isActive(href) ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+          <li className={styles.separator}>
+            <Link
+              href={enumsRoutes.AUTHENTICATION}
+              className={styles.dropdownMenuItem}
+              onClick={logout}
+            >
+              <FiLogOut aria-hidden="true" />
+              Sair
             </Link>
-            <Link href={enumsRoutes.REGISTER_PATIENT}>
-              <li className={styles.dropdownMenuItem}>Cadastrar Paciente</li>
-            </Link>
-            <Link href={enumsRoutes.REGISTER_SPECIALTY}>
-              <li className={styles.dropdownMenuItem}>
-                Cadastrar Especialidade
-              </li>
-            </Link>
-            <Link href={enumsRoutes.PROFILE}>
-              <li className={styles.dropdownMenuItem}>Editar Perfil</li>
-            </Link>
-            <Link href={enumsRoutes.AUTHENTICATION} onClick={logout}>
-              <li className={styles.logout}>
-                <FiLogOut className={styles.icon} />
-                Sair
-              </li>
-            </Link>
-          </ul>
-        </div>
+          </li>
+        </ul>
       </div>
     </nav>
   )

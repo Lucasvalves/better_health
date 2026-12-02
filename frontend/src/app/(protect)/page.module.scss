@@ -4,31 +4,17 @@
   font-family: var(--font-poppins);
   width: 100%;
   min-height: 100vh;
-  display: flex;
-  justify-content: space-between;
-  font-size: 17px;
-  gap: 1rem;
-  z-index: 0;
+  font-size: 1rem;
   position: relative;
 
   .wrapper {
     width: 100%;
-    margin-top: 160px;
-    display: flex;
-    justify-content: center;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 32px var(--content-padding) 48px;
 
     >div {
-      width: 71.5%;
-
-      .title {
-        font-size: var(--font-size-h2);
-        margin-bottom: 1rem;
-        font-weight: 400;
-
-        >span {
-          font-weight: 600;
-        }
-      }
+      width: 100%;
     }
   }
 }

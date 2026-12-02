@@ -1,117 +1,58 @@
 .container {
-  background-color: var(--primary-color);
+  position: sticky;
   top: 0;
-  left: 0;
   z-index: 999;
-  padding: 1px 0;
   width: 100%;
-  position: fixed;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--primary-dark);
 
   .wrapper {
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .wrapper>div {
-    display: flex;
-    width: 90%;
-    gap: 4rem;
-    margin: 0 auto;
-
-    &:last-child {
-      gap: 1rem;
-    }
-  }
-
-  .containerMenu {
-    width: 80%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 2rem;
+    height: var(--header-height);
+    max-width: var(--content-max-width);
     margin: 0 auto;
-
-    a {
-      .logo {
-        background-image: url('/logo.png');
-        background-size: contain;
-        background-repeat: no-repeat;
-        width: 400px;
-        height: 100px;
-      }
-
-      @media (max-width: 768px) {
-        .logo {
-          width: 350px;
-          height: 70px;
-        }
-      }
-    }
-
-    a {
-      cursor: pointer;
-    }
+    padding: 0 var(--content-padding);
   }
 
-  .containerMenuMobile {
-    display: none;
+  .logo {
+    flex-shrink: 0;
+    display: block;
+    width: 150px;
+    height: 36px;
+    background-image: url('/logo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: left center;
+    border-radius: var(--radius-sm);
   }
 
-  .mobile {
+  .menuButton {
     display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
     color: var(--secondary-color);
-  }
+    cursor: pointer;
 
-  @media (max-width: 1201px) {
-    .wrapper>div {
-      width: 80%;
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--secondary-color);
     }
   }
 
   @media (max-width: 990px) {
-    >section {
-      width: 80%;
-    }
-
-    .wrapper>div {
-      width: 95%;
-
-      .container-menu {
-        justify-content: start;
-      }
-
-      nav {
-        display: none;
-      }
-
-      .containerMenuMobile {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        .mobile {
-          display: initial;
-          cursor: pointer;
-          color: var(--secondary-color);
-        }
-      }
-    }
-
-  }
-
-  @media (max-width: 700px) {
-    >section {
-      width: 90%;
-    }
-
-    padding: 14.5px 0px;
-
-    .container-menu {
-      justify-content: start;
-    }
-
-    .container-menu a h1 {
-      font-size: 25px;
+    .menuButton {
+      display: flex;
     }
   }
 }

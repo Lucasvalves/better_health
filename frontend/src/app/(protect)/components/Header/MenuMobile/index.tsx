@@ -4,7 +4,11 @@ import Link from 'next/link'
 import styles from './styles.module.scss'
 import { enumsRoutes } from '@/shared/enums/enumsRoutes'
 import { useHeaderModel } from '../header-model'
+import { mainLinks, profileLinks } from '../links'
+import { usePathname } from 'next/navigation'
+import { useEffect } from 'react'
 import { IoClose } from 'react-icons/io5'
+import { FiLogOut } from 'react-icons/fi'
 
 interface Props {
   menuMobileIsVisible: boolean
@@ -13,51 +17,65 @@ interface Props {
 
 const MenuMobile = ({ menuMobileIsVisible, setMenuMobileIsVisible }: Props) => {
   const { logout } = useHeaderModel()
+  const pathname = usePathname()
+  const close = () => setMenuMobileIsVisible(false)
+
+  useEffect(() => {
+    if (!menuMobileIsVisible) return
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuMobileIsVisible(false)
+    }
+    document.addEventListener('keydown', handleEscape)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = ''
+    }
+  }, [menuMobileIsVisible, setMenuMobileIsVisible])
+
+  const renderLink = ({ href, label }: { href: string; label: string }) => (
+    <li key={href}>
+      <Link
+        href={href}
+        onClick={close}
+        aria-current={pathname === href ? 'page' : undefined}
+      >
+        {label}
+      </Link>
+    </li>
+  )
 
   return (
     <div
-      className={`
-        ${styles.container}
-        ${menuMobileIsVisible ? styles.visible : ''}
-      `}
+      className={`${styles.container} ${menuMobileIsVisible ? styles.visible : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      aria-hidden={!menuMobileIsVisible}
+      inert={!menuMobileIsVisible}
     >
-      <IoClose size={45} onClick={() => setMenuMobileIsVisible(false)} />
-      <nav>
-        <ul>
-          <Link
-            href={enumsRoutes.HOME}
-            onClick={() => setMenuMobileIsVisible(false)}
-          >
-            Assistente
-          </Link>
-          <Link
-            href={enumsRoutes.APPOINTMENTS}
-            onClick={() => setMenuMobileIsVisible(false)}
-          >
-            Realizar Agendamento
-          </Link>
-          <Link
-            href={enumsRoutes.SEARCH_APPOINTMENTS}
-            onClick={() => setMenuMobileIsVisible(false)}
-          >
-            Buscar Agendamentos
-          </Link>
-          <Link
-            href={enumsRoutes.SCHEDULE}
-            onClick={() => setMenuMobileIsVisible(false)}
-          >
-            Montar Agenda
-          </Link>
-          <Link href={enumsRoutes.REGISTER_DOCTOR}onClick={() => setMenuMobileIsVisible(false)} >Cadastrar Médico</Link>
-          <Link href={enumsRoutes.REGISTER_PATIENT}onClick={() => setMenuMobileIsVisible(false)} >Cadastrar Paciente</Link>
-          <Link href={enumsRoutes.REGISTER_SPECIALTY}onClick={() => setMenuMobileIsVisible(false)} >
-            Cadastrar Especialidade
-          </Link>
-          <Link href={enumsRoutes.PROFILE} onClick={() => setMenuMobileIsVisible(false)} >Editar Perfil</Link>
-
-          <Link href={enumsRoutes.AUTHENTICATION} onClick={logout}>
-            Sair
-          </Link>
+      <div className={styles.top}>
+        <button
+          type="button"
+          className={styles.closeButton}
+          onClick={close}
+          aria-label="Fechar menu"
+        >
+          <IoClose size={28} />
+        </button>
+      </div>
+      <nav aria-label="Menu móvel">
+        <ul>{mainLinks.map(renderLink)}</ul>
+        <p className={styles.group}>Cadastros e perfil</p>
+        <ul>{profileLinks.map(renderLink)}</ul>
+        <ul className={styles.logout}>
+          <li>
+            <Link href={enumsRoutes.AUTHENTICATION} onClick={logout}>
+              <FiLogOut aria-hidden="true" />
+              Sair
+            </Link>
+          </li>
         </ul>
       </nav>
     </div>

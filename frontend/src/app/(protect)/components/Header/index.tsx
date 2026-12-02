@@ -12,28 +12,28 @@ export default function Header() {
   const { setMenuMobileIsVisible, menuMobileIsVisible } = useHeaderModel()
 
   return (
-    <div className={styles.container}>
-      <section className={styles.wrapper}>
-        <div>
-          <div className={styles.containerMenu}>
-            <Link href={enumsRoutes.HOME}>
-              <div className={styles.logo} />
-            </Link>
-            <Nav />
-          </div>
-          <div className={styles.containerMenuMobile}>
-            <MdMenu
-              size={35}
-              className={styles.mobile}
-              onClick={() => setMenuMobileIsVisible(true)}
-            />
-          </div>
-        </div>
-      </section>
+    <header className={styles.container}>
+      <div className={styles.wrapper}>
+        <Link
+          href={enumsRoutes.HOME}
+          className={styles.logo}
+          aria-label="Better Health, página inicial"
+        />
+        <Nav />
+        <button
+          type="button"
+          className={styles.menuButton}
+          onClick={() => setMenuMobileIsVisible(true)}
+          aria-label="Abrir menu"
+          aria-expanded={menuMobileIsVisible}
+        >
+          <MdMenu size={28} />
+        </button>
+      </div>
       <MenuMobile
         menuMobileIsVisible={menuMobileIsVisible}
         setMenuMobileIsVisible={setMenuMobileIsVisible}
       />
-    </div>
+    </header>
   )
 }
