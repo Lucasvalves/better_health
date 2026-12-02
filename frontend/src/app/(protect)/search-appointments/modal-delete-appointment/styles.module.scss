@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(28, 43, 63, 0.55);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -10,87 +10,72 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--secondary-color);
+  color: var(--primary-color);
+  font-family: var(--font-poppins);
   width: 100%;
-  max-width: 420px;
-  padding: 2rem;
-  border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  animation: fadeIn 0.25s ease;
-  text-align: center;
+  max-width: 400px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 
   h2 {
-    font-size: 1.4rem;
-    margin-bottom: 0.75rem;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
   }
 
   p {
-    font-size: 1rem;
-    color: #444;
-    margin-bottom: 1.8rem;
-
-    strong {
-      color: #d9534f;
-    }
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
   }
 }
 
 .actions {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
+  gap: 12px;
+  justify-content: flex-end;
 
   button {
-    transition: 0.2s ease;
-    padding: 10px 0px;
-    width: 100px;
-    border-radius: 15px;
-    font-weight: 800;
+    min-height: var(--control-height);
+    min-width: 110px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
   }
 }
 
 .cancel {
-  border: solid 1px var(--primary-color);
+  border: 1px solid var(--primary-color);
   background-color: var(--secondary-color);
   color: var(--primary-color);
 
   &:hover {
-    opacity: 0.9;
-    transition: color 0.2s ease-in-out;
+    background-color: var(--primary-soft);
   }
 }
 
 .delete {
-  background: #e63946;
-  color: white;
-  border: none;
+  background: var(--error-color);
+  color: var(--secondary-color);
+  border: 1px solid var(--error-color);
 
   &:hover {
-    background: #d72f3d;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    background: #a8262f;
   }
 }
 
 @media (max-width: 480px) {
-  .modal {
-    padding: 1.5rem;
-    border-radius: 12px;
-  }
-
   .actions {
-    flex-direction: column;
+    flex-direction: column-reverse;
 
     button {
       width: 100%;

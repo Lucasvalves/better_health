@@ -1,121 +1,130 @@
 .container {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(28, 43, 63, 0.55);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 2000;
   padding: 1rem;
 
-  // height: ;
   .modal {
     color: var(--primary-color);
     background-color: var(--secondary-color);
     font-family: var(--font-poppins);
-    width: 350px;
-    height: 310px;
-    // max-width: 300px;
-    // max-height: 400px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 100%;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    font-size: 17px;
-    gap: 1rem;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
-    border-radius: 10px;
+    gap: 8px;
+    padding-bottom: 8px;
+    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-lg);
 
     .title {
-      background: var(--primary-color);
-      height: 40px;
-      color: var(--secondary-color);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 600;
-      border-top-left-radius: 10px;
-      border-top-right-radius: 10px;
+      padding: 8px 8px 8px 20px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 1.1rem;
 
       strong {
-        margin-left: 1rem;
         font-weight: 600;
       }
 
       button {
-        margin-right: 10px;
-        background-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--control-height);
+        height: var(--control-height);
         border: none;
-        font-weight: 600;
+        border-radius: var(--radius-md);
+        background-color: transparent;
+        color: var(--primary-color);
         cursor: pointer;
-        color: var(--secondary-color);
+
+        &:hover {
+          background-color: var(--primary-soft);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--focus-ring);
+        }
       }
     }
 
     p {
-      color: #001489;
-      margin-left: 1rem;
+      color: var(--text-muted);
+      padding: 0 20px;
     }
 
     form {
-      margin-left: 15px;
-      margin-right: 15px;
+      padding: 8px 20px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 16px;
 
       .inputContainer {
         width: 100%;
-        font-size: 1rem;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        gap: 6px;
+
+        > label {
+          font-size: 0.9rem;
+          font-weight: 500;
+        }
 
         .inputWrapper {
           .label {
             display: flex;
             align-items: center;
-            border: 1px solid #0055a5;
-            border-radius: 20px;
-            width: fit-content;
-            height: 30px;
+            gap: 10px;
+            padding: 0 12px;
+            min-height: var(--control-height);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-input);
+            transition:
+              border-color 0.2s ease-in-out,
+              box-shadow 0.2s ease-in-out;
+
+            &:hover {
+              border-color: var(--primary-color);
+            }
+
+            &:focus-within {
+              border-color: var(--primary-color);
+              box-shadow: var(--focus-ring);
+            }
           }
 
           .icon {
-            margin-right: 8px;
-            margin-left: 8px;
-            font-size: 18px;
-            color: #0055a5;
-            margin-top: 8px;
+            display: flex;
+            font-size: 1.2rem;
+            color: var(--text-muted);
           }
 
           .input {
+            flex: 1;
+            min-width: 0;
             border: none;
             outline: none;
-            font-size: 16px;
-            width: 80px;
+            font-family: inherit;
+            font-size: 1rem;
             color: var(--primary-color);
-            background-color: var(--secondary-color);
-            border-radius: 20px;
+            background-color: transparent;
             cursor: pointer;
           }
         }
       }
 
       .buttons {
-        margin: 10px 0 20px 0;
-        // background-color: aqua;
-        display: flex;
-        gap: 10px;
-
-        button {
-          //height: 30px;
-          width: 90px;
-          //padding-bottom: 20px;
-          padding-top: 10px;
-        }
-
-        button:first-child {
-          margin-right: 10px;
-        }
+        margin-top: 4px;
       }
     }
   }

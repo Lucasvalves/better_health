@@ -32,10 +32,10 @@ export const ModalEditAppointment = ({
 
   return (
     <div id="modal" className={styles.container} onClick={handleOutsideClick}>
-      <div className={styles.modal}>
+      <div className={styles.modal} role="dialog" aria-modal="true">
         <span className={styles.title}>
           <strong>Editar Horário</strong>
-          <button title="Fechar" onClick={onClose}>
+          <button type="button" title="Fechar" aria-label="Fechar" onClick={onClose}>
             <MdClose size={20} />
           </button>
         </span>

@@ -36,10 +36,10 @@ export default function SearchAppointmentsView(
   return (
     <div className={styles.page}>
       <div>
-        <span className={styles.title}>
+        <h1 className={styles.title}>
           Olá, <span> {userName || 'Usuário'}!</span>
-          <p className={styles.desc}>Busque um agendamento!</p>
-        </span>
+        </h1>
+        <p className={styles.desc}>Busque um agendamento!</p>
       </div>
       <section className={styles.container}>
         <div className={styles.wrapperTop}>
@@ -57,22 +57,33 @@ export default function SearchAppointmentsView(
               }
             }}
           />
-          {/* <div className={styles.wrapper}> */}
-            <AppInput
-              id="name"
-              label="Nome  do paciente"
-              type="text"
-              disabled
-              value={patient?.name || ''}
-            />
-            <span className={styles.reset}>
-              <button onClick={handleReset} title="Resetar busca">
-                <RiResetRightLine />
-              </button>
-            </span>
-          {/* </div> */}
+          <AppInput
+            id="name"
+            label="Nome do paciente"
+            type="text"
+            disabled
+            value={patient?.name || ''}
+          />
+          <span className={styles.reset}>
+            <button
+              type="button"
+              onClick={handleReset}
+              title="Resetar busca"
+              aria-label="Resetar busca"
+            >
+              <RiResetRightLine />
+            </button>
+          </span>
         </div>
         <div className={styles.wrapperTable}>
+          {(!Array.isArray(appointmentsPatient) ||
+            appointmentsPatient.length === 0) && (
+            <p className={styles.emptyState}>
+              {patient
+                ? 'Nenhum agendamento encontrado para este paciente.'
+                : 'Informe o CPF do paciente e pressione Enter para buscar.'}
+            </p>
+          )}
           <table className={styles.tabelAppointments}>
             <thead>
               <tr>
@@ -94,32 +105,38 @@ export default function SearchAppointmentsView(
                     </td>
                     <td className={styles.doctor}>{item.Doctors.name}</td>
                     <td className={styles.crm}>
-                      <span className={styles.crmNumber}>
-                        {item.Doctors.crm}
-                      </span>
-                      <span className={styles.actions}>
-                        <button
-                          className={styles.edit}
-                          title="Editar"
-                          onClick={() => {
-                            setOpenModalEdit(true)
-                            setAppointmentToUpdate(item.i)
-                          }}
-                        >
-                          <MdOutlineEdit />
-                        </button>
+                      <div className={styles.crmContent}>
+                        <span className={styles.crmNumber}>
+                          {item.Doctors.crm}
+                        </span>
+                        <span className={styles.actions}>
+                          <button
+                            className={styles.edit}
+                            title="Editar"
+                            aria-label="Editar agendamento"
+                            type="button"
+                            onClick={() => {
+                              setOpenModalEdit(true)
+                              setAppointmentToUpdate(item.id)
+                            }}
+                          >
+                            <MdOutlineEdit />
+                          </button>
 
-                        <button
-                          className={styles.delete}
-                          title="Excluir"
-                          onClick={() => {
-                            setOpenModalDelete(true)
-                            setAppointmentToDelete(item.id)
-                          }}
-                        >
-                          <RiDeleteBin6Line />
-                        </button>
-                      </span>
+                          <button
+                            className={styles.delete}
+                            title="Excluir"
+                            aria-label="Excluir agendamento"
+                            type="button"
+                            onClick={() => {
+                              setOpenModalDelete(true)
+                              setAppointmentToDelete(item.id)
+                            }}
+                          >
+                            <RiDeleteBin6Line />
+                          </button>
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 ))}
