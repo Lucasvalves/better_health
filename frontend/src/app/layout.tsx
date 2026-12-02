@@ -25,9 +25,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${sora.variable} ${poppins.variable}`}>
+    <html lang="pt-BR" className={`${sora.variable} ${poppins.variable}`}>
       <head>
-        <link rel="shortcut icon" type="imagex/png" href="/logo-bg-blue.png" />
+        <link rel="shortcut icon" type="image/png" href="/logo-bg-blue.png" />
       </head>
       <body className="font-sans">
         <CustomSnackbarProvider>
