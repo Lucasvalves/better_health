@@ -45,7 +45,7 @@ export const AuthenticationView = (
           className={`${styles.bgImage} ${backgroundReady ? styles.bgReady : ''}`}
           onLoad={() => setBackgroundReady(true)}
         />
-        <Link href="/">
+        <Link href="/" aria-label="Better Health, página inicial">
           <div className={styles.logo} />
         </Link>
       </div>
@@ -53,13 +53,17 @@ export const AuthenticationView = (
         <div className={styles.container}>
           <div className={styles.formOptions}>
             <button
+              type="button"
               onClick={handleForms}
+              aria-pressed={showLoginForm === true}
               className={showLoginForm === true ? '' : styles.seletedButton}
             >
               Login
             </button>
             <button
+              type="button"
               onClick={handleForms}
+              aria-pressed={signUpForm === true}
               className={signUpForm === true ? '' : styles.seletedButton}
             >
               Criar conta

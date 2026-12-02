@@ -13,7 +13,7 @@ export default function NotFound() {
         Oops! A página que você está procurando não existe ou foi movida.
       </p>
       <Link href={enumsRoutes.AUTHENTICATION} className={styles.homeLink}>
-        <BsArrowLeft className={styles.icon} /> Voltar para a página inicial
+        <BsArrowLeft aria-hidden="true" /> Voltar para o início
       </Link>
     </div>
   )

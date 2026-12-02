@@ -2,57 +2,50 @@
   width: 100%;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-sora);
-  background-color: #243e66;
+  gap: 24px;
+  padding: 24px 16px;
+  font-family: var(--font-poppins);
+  background-color: var(--primary-dark);
 
   .backgroundImage {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background-color: #243e66;
+    background-color: var(--primary-dark);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgba(30, 58, 96, 0.55);
+    }
 
     .bgImage {
       object-fit: cover;
-      z-index: -1;
-      transform: scale(1.2);
+      opacity: 0;
+      transition: opacity 0.4s ease-out;
     }
 
     .bgReady {
-      animation: zoomOut 8s ease-out forwards;
-    }
-
-    @keyframes zoomOut {
-      from {
-        transform: scale(1.2);
-      }
-
-      to {
-        transform: scale(1);
-      }
+      opacity: 1;
     }
 
     a {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      z-index: 1;
+      border-radius: var(--radius-sm);
+
       .logo {
         background-image: url('/logo.png');
         background-size: contain;
         background-repeat: no-repeat;
-        width: 400px;
-        height: 140px;
-        position: absolute;
-        margin-left: -50px;
-      }
-    }
-
-    @media (max-width: 768px) {
-      a {
-        .logo {
-          width: 350px;
-          height: 70px;
-          margin: 0px;
-          margin-left: 30px;
-        }
+        width: 160px;
+        height: 38px;
       }
     }
   }
@@ -60,76 +53,86 @@
   .formWrapper {
     z-index: 1;
     position: relative;
-    width: min(460px, 92%);
+    width: min(440px, 100%);
 
     .container {
-      background-color: #c9c9c948;
+      background-color: var(--secondary-color);
       width: 100%;
-      min-height: 380px;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
 
       .formOptions {
-        width: 100%;
-        min-height: 70px;
-        display: flex;
-        flex: row;
-        color: var(--primary-color);
-        justify-content: space-between;
-        border-bottom: 1px solid var(--primary-color);
-
-        .seletedButton {
-          background-color: transparent;
-          color: var(--primary-color);
-        }
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-bottom: 1px solid var(--border-color);
 
         button {
-          width: 50%;
-          background-color: var(--primary-color);
+          min-height: 52px;
           border: none;
-          font-size: var(--font-size-h2);
-          font-weight: normal;
-          color: var(--secondary-color);
+          border-bottom: 3px solid var(--primary-color);
+          background-color: var(--secondary-color);
+          color: var(--primary-color);
+          font-size: 1rem;
+          font-weight: 600;
           cursor: pointer;
-          font-size: 1.6rem;
+          transition: background-color 0.2s ease-in-out;
 
-          &:first-child {
-            border-top-left-radius: 20px;
+          &:hover {
+            background-color: var(--primary-soft);
           }
 
-          &:last-child {
-            border-top-right-radius: 20px;
+          &:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: -4px;
           }
+        }
+
+        .seletedButton {
+          border-bottom-color: transparent;
+          color: var(--text-muted);
+          font-weight: 500;
         }
       }
 
       .title {
         text-align: center;
-        font-size: 1.60rem;
-        font-weight: 400;
+        font-size: 1.35rem;
+        font-weight: 600;
         color: var(--primary-color);
-        margin-top: 20px;
+        padding: 28px 24px 4px;
       }
 
       .formArea {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        padding: 20px 24px 28px;
 
         form {
           width: 100%;
           display: flex;
           flex-direction: column;
-          gap: 10px;
-          align-items: center;
+          gap: 14px;
         }
+      }
+    }
+  }
 
-        .loginForm {
-          margin-bottom: 45px;
-        }
+  @media (max-width: 480px) {
+    padding-top: 80px;
+    justify-content: flex-start;
+
+    .backgroundImage a {
+      top: 20px;
+      left: 16px;
+    }
+
+    .formWrapper .container {
+      .title {
+        font-size: 1.2rem;
+        padding: 22px 16px 0;
+      }
+
+      .formArea {
+        padding: 16px 16px 24px;
       }
     }
   }
