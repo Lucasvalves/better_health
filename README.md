@@ -96,4 +96,4 @@ Service-specific conventions are in each service README.
 
 ## License
 
-Personal / educational project. Adjust the license as needed for this repository.
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
