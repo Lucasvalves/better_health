@@ -2,28 +2,24 @@
 import { ButtonGroup } from '@/presentation/components/ButtonGroup'
 import AppInput from '@/presentation/components/Inputs/AppInput'
 import styles from './page.module.scss'
-import { DayPicker } from 'react-day-picker'
-import { ptBR } from 'date-fns/locale'
-import { isWeekend } from 'date-fns'
-import { isPastDate, isWeekDay } from '@/shared/utils/helpers/calendarDate'
-import { useScheduleModel } from './schedule-model'
+import { useScheduleModel, DAYS_OF_WEEK } from './schedule-model'
 
 export default function ScheduleView(
   methods: ReturnType<typeof useScheduleModel>
 ) {
   const {
     handleReset,
-    setSelectedDate,
+    toggleDay,
     setCRMFinal,
     setCRM,
     handdlCreateSchedule,
     setStartHour,
     setEndHour,
-    selectedDate,
+    selectedDays,
     doctor,
     crm,
     startHour,
-    endHour
+    endHour,
   } = methods
 
   return (
@@ -55,7 +51,6 @@ export default function ScheduleView(
               disabled
               value={doctor?.name || ''}
             />
-
             <AppInput
               id="specialty"
               label="Especialidade do médico"
@@ -65,7 +60,7 @@ export default function ScheduleView(
             />
             <AppInput
               id="startHour"
-              label="Hora de inicio da agenda"
+              label="Hora de início da agenda"
               type="time"
               value={startHour}
               onChange={(e) => setStartHour(e.target.value)}
@@ -79,28 +74,28 @@ export default function ScheduleView(
             />
           </div>
           <div className={styles.wrapperRight}>
-            <label htmlFor="specialties-select">Selecione a data</label>
-            <div className={styles.picker}>
-              <DayPicker
-                mode="single"
-                required={true}
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-                locale={ptBR}
-                fromMonth={new Date()}
-                className={styles.calendar}
-                modifiers={{
-                  available: isWeekDay,
-                  today: new Date()
-                }}
-                classNames={{
-                  day: styles.day,
-                  selected: styles.selected,
-                  today: styles.today
-                }}
-                disabled={(date) => isPastDate(date) || isWeekend(date)}
-              />
+            <label className={styles.daysLabel}>Dias de atendimento</label>
+            <div className={styles.daysGrid}>
+              {DAYS_OF_WEEK.map((day) => {
+                const active = selectedDays.includes(day.value)
+                return (
+                  <button
+                    key={day.value}
+                    type="button"
+                    className={active ? styles.dayChipActive : styles.dayChip}
+                    aria-pressed={active}
+                    onClick={() => toggleDay(day.value)}
+                  >
+                    {day.label}
+                  </button>
+                )
+              })}
             </div>
+            {selectedDays.length > 0 && (
+              <p className={styles.daysHint}>
+                {selectedDays.length} dia{selectedDays.length > 1 ? 's' : ''} selecionado{selectedDays.length > 1 ? 's' : ''}
+              </p>
+            )}
           </div>
         </div>
         <div className={styles.wrapperCenter}>

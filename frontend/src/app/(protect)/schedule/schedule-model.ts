@@ -8,8 +8,8 @@ import { CreateScheduleBody } from '@/data/schedule-service/create-times-service
 import { AxiosError } from 'axios'
 import { enqueueSnackbar } from 'notistack'
 import { Schedule } from '@/domain/models/schedule'
-import { scheduleSchema } from '@/domain/validations/schedule-validation'
 import { ZodError } from 'zod'
+import { scheduleSchema } from '@/domain/validations/schedule-validation'
 import { GetDoctorByCRMServiceContract } from '@/data/doctor-service/get-doctor/get-doctor-by-crm/get-doctor-by-crm-service'
 
 export interface ScheduleServiceRegistry {
@@ -21,10 +21,18 @@ type ApiError = {
   message?: string
 }
 
+export const DAYS_OF_WEEK = [
+  { label: 'Segunda', value: 1 },
+  { label: 'Terça', value: 2 },
+  { label: 'Quarta', value: 3 },
+  { label: 'Quinta', value: 4 },
+  { label: 'Sexta', value: 5 },
+]
+
 export const useScheduleModel = (props: ScheduleServiceRegistry) => {
   const { getDoctorByCRMService, createScheduleService } = props
 
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>()
+  const [selectedDays, setSelectedDays] = useState<number[]>([])
   const [crm, setCRM] = useState('')
   const [crmFinal, setCRMFinal] = useState('')
   const [startHour, setStartHour] = useState('')
@@ -37,7 +45,6 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
     queryKey: ['doctor', crmFinal],
     queryFn: async () => {
       if (!token) throw new Error('Token not found')
-
       try {
         return await getDoctorByCRMService.exec({ crm: crmFinal, token })
       } catch (error: unknown) {
@@ -47,7 +54,7 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
       }
     },
     enabled: !!token && crmFinal.length >= 1,
-    retry: false
+    retry: false,
   })
 
   const { mutate: createSchedule } = useMutation<
@@ -57,21 +64,20 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
   >({
     mutationFn: ({ body, token }) =>
       createScheduleService.exec({ body, token }),
-
-    onSuccess: () => {
-      enqueueSnackbar('Horário criado com sucesso!', {
-        variant: 'success'
-      })
-    },
-
     onError: (err) => {
       enqueueSnackbar(err.response?.data?.message || 'Erro ao criar horário.', {
-        variant: 'error'
+        variant: 'error',
       })
-    }
+    },
   })
 
-  const handdlCreateSchedule = (e: FormEvent) => {
+  const toggleDay = (day: number) => {
+    setSelectedDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    )
+  }
+
+  const handdlCreateSchedule = async (e: FormEvent) => {
     e.preventDefault()
 
     try {
@@ -79,7 +85,7 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
         crm: crmFinal,
         startHour,
         endHour,
-        selectedDate
+        selectedDays,
       })
     } catch (error) {
       if (error instanceof ZodError) {
@@ -93,16 +99,43 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
       return
     }
 
-    createSchedule({
-      body: {
-        startHour,
-        endHour,
-        days: selectedDate!.getDay(),
-        doctors_id: doctor.id,
-        specialties_id: doctor.specialties_id
-      },
-      token
-    })
+    const results = await Promise.allSettled(
+      selectedDays.map(
+        (day) =>
+          new Promise<void>((resolve, reject) => {
+            createSchedule(
+              {
+                body: {
+                  startHour,
+                  endHour,
+                  days: day,
+                  doctors_id: doctor.id!,
+                  specialties_id: doctor.specialties_id,
+                },
+                token,
+              },
+              { onSuccess: () => resolve(), onError: (err) => reject(err) }
+            )
+          })
+      )
+    )
+
+    const failed = results.filter((r) => r.status === 'rejected').length
+    const succeeded = results.length - failed
+
+    if (succeeded > 0 && failed === 0) {
+      enqueueSnackbar(
+        `${succeeded} horário${succeeded > 1 ? 's criados' : ' criado'} com sucesso!`,
+        { variant: 'success' }
+      )
+      handleReset()
+    } else if (succeeded > 0 && failed > 0) {
+      enqueueSnackbar(
+        `${succeeded} criado${succeeded > 1 ? 's' : ''}, ${failed} falhou${failed > 1 ? 'ram' : ''}.`,
+        { variant: 'warning' }
+      )
+    }
+
     queryClient.removeQueries({ queryKey: ['doctor'] })
   }
 
@@ -111,21 +144,21 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
     setCRM('')
     setStartHour('')
     setEndHour('')
-    setSelectedDate(undefined)
+    setSelectedDays([])
   }
 
   return {
     handleReset,
-    setSelectedDate,
+    selectedDays,
+    toggleDay,
     handdlCreateSchedule,
     setCRM,
     setStartHour,
     setEndHour,
-    selectedDate,
     doctor,
     crm,
     startHour,
     endHour,
-    setCRMFinal
+    setCRMFinal,
   }
 }

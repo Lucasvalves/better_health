@@ -21,18 +21,53 @@
   }
 
   .wrapperRight {
-    > label {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .daysLabel {
       @include field-label;
     }
 
-    .picker {
-      @include calendar-card;
+    .daysGrid {
       display: flex;
-      justify-content: center;
-      width: 100%;
-      max-width: 420px;
-      margin-top: 6px;
-      padding: 8px 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dayChip {
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--secondary-color);
+      color: var(--primary-color);
+      font-family: var(--font-poppins);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+      &:hover {
+        background-color: var(--primary-soft);
+        border-color: var(--primary-color);
+      }
+    }
+
+    .dayChipActive {
+      @extend .dayChip;
+      background-color: var(--primary-color);
+      color: var(--secondary-color);
+      border-color: var(--primary-color);
+
+      &:hover {
+        background-color: var(--primary-dark);
+        border-color: var(--primary-dark);
+      }
+    }
+
+    .daysHint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
     }
   }
 
