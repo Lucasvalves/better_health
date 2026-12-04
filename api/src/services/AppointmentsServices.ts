@@ -29,7 +29,7 @@ import {
 	normalize,
 } from '../utils/util'
 import { PatientsRepository } from '../repositories/PatientsRepository'
-//import { appointmentQueue } from '../queues/appointmentQueue'
+import { appointmentQueue } from '../queues/appointmentQueue'
 
 class AppointmentsServices {
 	private appointmentsRepository: AppointmentsRepository
@@ -64,7 +64,7 @@ class AppointmentsServices {
 
 		const doctorTimes = await this.timesRepository.findByDoctorAndDay(
 			doctors_id,
-			dayOfWeek
+			dayOfWeek,
 		)
 
 		if (doctorTimes.length === 0) {
@@ -92,7 +92,7 @@ class AppointmentsServices {
 			const existingStart = app.date
 			const existingEnd = addMinutes(
 				app.date,
-				getMinutes(app.Specialties.duration)
+				getMinutes(app.Specialties.duration),
 			)
 
 			return appointmentStart < existingEnd && existingStart < appointmentEnd
@@ -109,15 +109,15 @@ class AppointmentsServices {
 			date,
 		})
 
-		// if (patients.email) {
-		// 	await appointmentQueue.add('send-confirmation', {
-		// 		patientName: patients.name,
-		// 		patientEmail: patients.email,
-		// 		doctorName: doctors!.name,
-		// 		specialty: specialty.name,
-		// 		date: date.toISOString(),
-		// 	})
-		// }
+		if (patients.email) {
+			await appointmentQueue.add('send-confirmation', {
+				patientName: patients.name,
+				patientEmail: patients.email,
+				doctorName: doctors!.name,
+				specialty: specialty.name,
+				date: date,
+			})
+		}
 
 		return result
 	}
@@ -159,7 +159,7 @@ class AppointmentsServices {
 			const validSpaces = timers.filter((timer) => {
 				const timerString = timer.days.toString()
 				dayWeekAvailable = timerString.includes(
-					lastDay.getDay().toLocaleString('pt-BR')
+					lastDay.getDay().toLocaleString('pt-BR'),
 				)
 
 				const serviceAvailable = timer.specialties_id.includes(specialties_id)
@@ -181,14 +181,14 @@ class AppointmentsServices {
 							format(lastDay, 'yyyy-MM-dd'),
 							format(addHours(space.startHour, +3), 'HH:mm'),
 							format(addHours(space.endHour, +3), 'HH:mm'),
-							minutesDuration
+							minutesDuration,
 						),
 					]
 				}
 				for (let doctors_id of Object.keys(allDayTimers)) {
 					const schedules = await this.appointmentsRepository.findByDoctorsId(
 						doctors_id,
-						lastDay
+						lastDay,
 					)
 
 					let busySchedules: IObject = schedules
@@ -196,7 +196,7 @@ class AppointmentsServices {
 							start: format(addHours(schedule.date, +3), 'HH:mm'),
 							end: addMinutesToDate(
 								addHours(schedule.date, +3),
-								schedule.Specialties.duration
+								schedule.Specialties.duration,
 							),
 						}))
 						.flat()
@@ -209,7 +209,7 @@ class AppointmentsServices {
 						allDayTimers[doctors_id]?.map((freeTimer: string) => {
 							return busySchedules.includes(freeTimer) ? '-' : freeTimer
 						}),
-						'-'
+						'-',
 					)
 						.filter((space) => space.length > 0)
 						.flat()
@@ -246,9 +246,8 @@ class AppointmentsServices {
 			throw new Error('Invalid patient')
 		}
 
-		const result = await this.appointmentsRepository.findAppointmentsPatient(
-			patient_id
-		)
+		const result =
+			await this.appointmentsRepository.findAppointmentsPatient(patient_id)
 
 		return result
 	}
@@ -273,7 +272,7 @@ class AppointmentsServices {
 		}
 
 		const specialty = await this.specialtiesRepository.find(
-			appointment.specialties_id
+			appointment.specialties_id,
 		)
 
 		if (!specialty) {
@@ -283,13 +282,13 @@ class AppointmentsServices {
 		const appointmentStart = new Date(newDate)
 		const appointmentEnd = addMinutes(
 			appointmentStart,
-			getMinutes(specialty.duration)
+			getMinutes(specialty.duration),
 		)
 
 		const existingAppointments =
 			await this.appointmentsRepository.findByDoctorsId(
 				appointment.doctors_id,
-				appointmentStart
+				appointmentStart,
 			)
 
 		const hasConflict = existingAppointments.some((app) => {
@@ -300,7 +299,7 @@ class AppointmentsServices {
 			const existingStart = app.date
 			const existingEnd = addMinutes(
 				app.date,
-				getMinutes(app.Specialties.duration)
+				getMinutes(app.Specialties.duration),
 			)
 
 			return appointmentStart < existingEnd && existingStart < appointmentEnd
@@ -310,7 +309,10 @@ class AppointmentsServices {
 			throw new Error('This doctor already has an appointment at this time')
 		}
 
-		const result = await this.appointmentsRepository.update(id, appointmentStart)
+		const result = await this.appointmentsRepository.update(
+			id,
+			appointmentStart,
+		)
 
 		return result
 	}

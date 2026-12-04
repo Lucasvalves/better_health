@@ -8,6 +8,7 @@ import { AppointmentsRoutes } from './routes/appointments.routes';
 import { SpecialtiesRoutes } from './routes/specialties.routes';
 import swaggerUi from 'swagger-ui-express'
 import { SwaggerSpec } from './utils/swagger';
+import './queues/appointmentWorker'
 
 const app: Application = express();
 
