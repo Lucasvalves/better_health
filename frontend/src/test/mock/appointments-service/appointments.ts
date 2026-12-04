@@ -143,3 +143,15 @@ export class InMemoryGetDoctorByIDService
     }
   }
 }
+
+import { GetDoctorsServiceContract } from '@/data/doctor-service/get-doctors/get-doctors-service'
+
+export class InMemoryGetDoctorsService implements GetDoctorsServiceContract {
+  async exec(token: string): Promise<getDoctorByIDServiceResponse[]> {
+    if (!token) throw new Error('Token not found')
+    return [
+      { id: 'doctor-id-1', name: 'Dr. John Doe', crm: 'CRM12345', specialties_id: 'specialty-id-1' },
+      { id: 'doctor-id-2', name: 'Dra. Jane Smith', crm: 'CRM67890', specialties_id: 'specialty-id-1' }
+    ]
+  }
+}

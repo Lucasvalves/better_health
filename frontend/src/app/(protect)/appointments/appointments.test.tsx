@@ -13,7 +13,7 @@ import {
   InMemoryGetSpecialtiesService,
   InMemoryGetAvailableDaysService,
   InMemoryCreateAppointmentService,
-  InMemoryGetDoctorByIDService
+  InMemoryGetDoctorsService
 } from '@/test/mock/appointments-service/appointments'
 
 jest.mock('js-cookie', () => ({
@@ -30,7 +30,7 @@ const MakeSut = () => {
     getSpecialtiesService: new InMemoryGetSpecialtiesService(),
     getAvailableDaysService: new InMemoryGetAvailableDaysService(),
     createAppointmentService: new InMemoryCreateAppointmentService(),
-    getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+    getDoctorsService: new InMemoryGetDoctorsService()
   })
 
   return <AppointmentsView {...methods} />
@@ -69,7 +69,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: new InMemoryCreateAppointmentService(),
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />
@@ -113,7 +113,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: getSpecialtiesService,
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: new InMemoryCreateAppointmentService(),
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />
@@ -136,7 +136,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: getAvailableDaysService,
         createAppointmentService: new InMemoryCreateAppointmentService(),
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />
@@ -171,7 +171,7 @@ describe('AppointmentsView Component', () => {
   })
 
   it('should display doctor name when available days are fetched', async () => {
-    const getDoctorService = new InMemoryGetDoctorByIDService()
+    const getDoctorService = new InMemoryGetDoctorsService()
     const execSpy = jest.spyOn(getDoctorService, 'exec')
 
     const TestComponent = () => {
@@ -180,7 +180,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: new InMemoryCreateAppointmentService(),
-        getDoctorByCRMService: getDoctorService
+        getDoctorsService: getDoctorService
       })
 
       return <AppointmentsView {...methods} />
@@ -227,7 +227,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: new InMemoryCreateAppointmentService(),
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />
@@ -256,7 +256,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: createAppointmentService,
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />
@@ -311,7 +311,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: createAppointmentService,
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />
@@ -359,7 +359,7 @@ describe('AppointmentsView Component', () => {
         getSpecialtiesService: new InMemoryGetSpecialtiesService(),
         getAvailableDaysService: new InMemoryGetAvailableDaysService(),
         createAppointmentService: createAppointmentService,
-        getDoctorByCRMService: new InMemoryGetDoctorByIDService()
+        getDoctorsService: new InMemoryGetDoctorsService()
       })
 
       return <AppointmentsView {...methods} />

@@ -10,20 +10,20 @@ import { AxiosError } from 'axios'
 import { Specialty } from '@/domain/models/specialty'
 import { Patient } from '@/domain/models/patient'
 import { Appointment } from '@/domain/models/appointment'
-import { GetDoctorByCRMResponse } from '@/domain/models/doctor'
+import { getDoctorByIDServiceResponse } from '@/domain/models/doctor'
 
 import { GetSpecialtiesServiceContract } from '@/data/specialty-service/get-specialties-service/get-specialties-service'
 import { GetAvailableDaysServiceContract } from '@/data/appointments-service/get-available-days-service/get-available-days-service'
 import { GetPatientByCPFServiceContract } from '@/data/patient-service/get-patient/get-patient-by-cpf-service'
 import { CreateAppointmentServiceContract } from '@/data/appointments-service/create-appointment/create-appointment-service'
-import { getDoctorByIDServiceServiceContract } from '@/data/doctor-service/get-doctor/get-doctor-by-id/get-doctor-by-id-service'
+import { GetDoctorsServiceContract } from '@/data/doctor-service/get-doctors/get-doctors-service'
 
 export type AppointmentsServiceRegistry = {
   getPatientByCPFService: GetPatientByCPFServiceContract
   getSpecialtiesService: GetSpecialtiesServiceContract
   getAvailableDaysService: GetAvailableDaysServiceContract
   createAppointmentService: CreateAppointmentServiceContract
-  getDoctorByCRMService: getDoctorByIDServiceServiceContract
+  getDoctorsService: GetDoctorsServiceContract
 }
 
 type ApiError = {
@@ -36,7 +36,7 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
     getSpecialtiesService,
     getAvailableDaysService,
     createAppointmentService,
-    getDoctorByCRMService
+    getDoctorsService
   } = props
 
   const token = Cookies.get('token')
@@ -50,9 +50,28 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>()
   const [selectedTime, setSelectedTime] = useState<string | null>(null)
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string>('')
   const [cpf, setCPF] = useState('')
   const [cpfFinal, setCPFFinal] = useState('')
   const [specialtyId, setSpecialtyId] = useState<string>('')
+
+  const handleSelectDate = (date: Date | undefined) => {
+    setSelectedDate(date)
+    setSelectedDoctorId('')
+    setSelectedTime(null)
+  }
+
+  const handleSelectSpecialty = (value: string) => {
+    setSpecialtyId(value)
+    setSelectedDate(undefined)
+    setSelectedDoctorId('')
+    setSelectedTime(null)
+  }
+
+  const handleSelectDoctor = (id: string) => {
+    setSelectedDoctorId(id)
+    setSelectedTime(null)
+  }
 
   const { data: patient } = useQuery<Patient>({
     queryKey: ['patient', cpfFinal],
@@ -60,10 +79,7 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
     retry: false,
     queryFn: async () => {
       try {
-        return await getPatientByCPFService.exec({
-          cpf: cpfFinal,
-          token: token!
-        })
+        return await getPatientByCPFService.exec({ cpf: cpfFinal, token: token! })
       } catch (error) {
         enqueueSnackbar('Erro ao buscar Paciente.', { variant: 'error' })
         queryClient.setQueryData(['patient', cpfFinal], null)
@@ -78,16 +94,19 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
     queryFn: () => getSpecialtiesService.exec({ token: token! })
   })
 
+  const { data: allDoctors } = useQuery<getDoctorByIDServiceResponse[]>({
+    queryKey: ['doctors'],
+    enabled: !!token,
+    queryFn: () => getDoctorsService.exec(token!)
+  })
+
   const { data: availableDays } = useQuery({
     queryKey: ['availableDays', specialtyId],
     enabled: !!token && !!specialtyId,
     queryFn: () =>
       getAvailableDaysService.exec({
         token: token!,
-        body: {
-          specialties_id: specialtyId,
-          date: new Date()
-        }
+        body: { specialties_id: specialtyId, date: new Date() }
       })
   })
 
@@ -106,30 +125,36 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
     })
   }, [availableDays])
 
-  const availableTimes = useMemo(() => {
+  // Doctors with available slots on the selected date, with resolved names
+  const doctorsOnSelectedDay = useMemo(() => {
     if (!availableDays || !selectedDate) return []
-
     const key = format(selectedDate, 'dd-MM-yyyy')
     const dayObj = availableDays.schedule.find(
       (obj) => Object.keys(obj)[0] === key
     )
     if (!dayObj) return []
 
-    const doctorId = availableDays.doctrs[0]
-    const times = dayObj[key][doctorId]
-    return times.flat()
-  }, [availableDays, selectedDate])
+    return Object.keys(dayObj[key]).map((id) => {
+      const found = allDoctors?.find((d) => d.id === id)
+      return { id, name: found?.name ?? id }
+    })
+  }, [availableDays, selectedDate, allDoctors])
 
-  const { data: doctor } = useQuery<GetDoctorByCRMResponse>({
-    queryKey: ['doctor', availableDays?.doctrs?.[0]],
-    enabled: !!token && !!availableDays?.doctrs?.[0],
-    retry: false,
-    queryFn: () =>
-      getDoctorByCRMService.exec({
-        id: availableDays!.doctrs[0],
-        token: token!
-      })
-  })
+  const availableTimes = useMemo(() => {
+    if (!availableDays || !selectedDate || !selectedDoctorId) return []
+    const key = format(selectedDate, 'dd-MM-yyyy')
+    const dayObj = availableDays.schedule.find(
+      (obj) => Object.keys(obj)[0] === key
+    )
+    if (!dayObj) return []
+    const times = dayObj[key][selectedDoctorId]
+    return times ? times.flat() : []
+  }, [availableDays, selectedDate, selectedDoctorId])
+
+  const selectedDoctor = useMemo(
+    () => allDoctors?.find((d) => d.id === selectedDoctorId) ?? null,
+    [allDoctors, selectedDoctorId]
+  )
 
   const { mutate: CreateAppointment } = useMutation<
     Appointment,
@@ -138,14 +163,12 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
   >({
     mutationFn: ({ body, token }) =>
       createAppointmentService.exec({ body, token }),
-
     onSuccess: () => {
       enqueueSnackbar('Consulta criada com sucesso!', { variant: 'success' })
       queryClient.invalidateQueries({ queryKey: ['appointments'] })
     },
-
     onError: (err) => {
-      const msg = err.response?.data?.message || 'Erro ao criar Médico.'
+      const msg = err.response?.data?.message || 'Erro ao criar consulta.'
       enqueueSnackbar(msg, { variant: 'error' })
     }
   })
@@ -154,65 +177,63 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
     e.preventDefault()
 
     if (!patient?.id) {
-      enqueueSnackbar('Dados do paciente não encontrados.', {
-        variant: 'error'
-      })
+      enqueueSnackbar('Dados do paciente não encontrados.', { variant: 'error' })
       return
     }
-
-    if (!availableDays?.doctrs) {
-      enqueueSnackbar('Dados do médico não encontrados.', { variant: 'error' })
+    if (!selectedDoctorId) {
+      enqueueSnackbar('Selecione um médico.', { variant: 'warning' })
       return
     }
-
     if (!selectedDate || !selectedTime) {
       enqueueSnackbar('Selecione uma data e horário.', { variant: 'warning' })
       return
     }
 
-    const doctorId = availableDays.doctrs[0]
     const [h, m] = selectedTime.split(':').map(Number)
-
     const finalDate = new Date(selectedDate)
     finalDate.setHours(h, m, 0, 0)
 
-    const body: Appointment = {
-      date: finalDate,
-      doctors_id: doctorId,
-      patients_id: patient.id,
-      specialties_id: specialtyId
-    }
-
-    CreateAppointment({ body, token })
+    CreateAppointment({
+      body: {
+        date: finalDate,
+        doctors_id: selectedDoctorId,
+        patients_id: patient.id,
+        specialties_id: specialtyId
+      },
+      token
+    })
   }
 
   const handleReset = () => {
     setSpecialtyId('')
     setCPF('')
     setCPFFinal('')
-
-    queryClient.removeQueries({
-      queryKey: ['patient'],
-      exact: false
-    })
+    setSelectedDate(undefined)
+    setSelectedDoctorId('')
+    setSelectedTime(null)
+    queryClient.removeQueries({ queryKey: ['patient'], exact: false })
   }
+
   return {
     selectedDate,
     selectedTime,
+    selectedDoctorId,
     specialtyId,
     cpf,
     cpfFinal,
-    setSelectedDate,
+    setSelectedDate: handleSelectDate,
     setSelectedTime,
-    setSpecialtyId,
+    setSelectedDoctorId: handleSelectDoctor,
+    setSpecialtyId: handleSelectSpecialty,
     setCPF,
     setCPFFinal,
     handleReset,
     patient,
     specialties,
     normalizedAvailableDays,
+    doctorsOnSelectedDay,
     availableTimes,
-    doctor,
+    selectedDoctor,
     handleCreateAppointment,
     userName
   }

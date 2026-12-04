@@ -6,7 +6,7 @@ import { HttpClient } from '@/infrastructure/http/http-client'
 import { GetPatientByCPFService } from '@/data/patient-service/get-patient/get-patient-by-cpf-service'
 import { GetAvailableDaysService } from '@/data/appointments-service/get-available-days-service/get-available-days-service'
 import { CreateAppointmentService } from '@/data/appointments-service/create-appointment/create-appointment-service'
-import { getDoctorByIDServiceService } from '@/data/doctor-service/get-doctor/get-doctor-by-id/get-doctor-by-id-service'
+import { GetDoctorsService } from '@/data/doctor-service/get-doctors/get-doctors-service'
 
 export const AppointmentsViewModel = () => {
   const httpClient = HttpClient.create()
@@ -14,14 +14,14 @@ export const AppointmentsViewModel = () => {
   const getSpecialtiesService = GetSpecialtiesService.create(httpClient)
   const getAvailableDaysService = GetAvailableDaysService.create(httpClient)
   const createAppointmentService = CreateAppointmentService.create(httpClient)
-  const getDoctorByCRMService = getDoctorByIDServiceService.create(httpClient)
+  const getDoctorsService = GetDoctorsService.create(httpClient)
 
   const methods = useAppointmentsModel({
     getSpecialtiesService,
     getPatientByCPFService,
     getAvailableDaysService,
     createAppointmentService,
-    getDoctorByCRMService
+    getDoctorsService
   })
 
   return <AppointmentsView {...methods} />

@@ -14,6 +14,7 @@ export default function AppointmentsView(
   const {
     setSelectedDate,
     setSelectedTime,
+    setSelectedDoctorId,
     handleReset,
     setCPF,
     setCPFFinal,
@@ -21,13 +22,15 @@ export default function AppointmentsView(
     handleCreateAppointment,
     selectedDate,
     selectedTime,
+    selectedDoctorId,
     specialties,
     specialtyId,
     patient,
     cpf,
     normalizedAvailableDays,
+    doctorsOnSelectedDay,
     availableTimes,
-    doctor,
+    selectedDoctor,
     userName
   } = methods
 
@@ -76,14 +79,31 @@ export default function AppointmentsView(
               />
             </div>
 
-            <AppInput
-              id="name"
-              label="Nome do medico"
-              type="text"
-              disabled
-              value={doctor?.name || ''}
-            />
+            {selectedDate && doctorsOnSelectedDay.length > 0 && (
+              <div className={styles.customSelect}>
+                <CustomSelect
+                  value={selectedDoctorId}
+                  options={doctorsOnSelectedDay.map(({ id, name }) => ({
+                    label: name,
+                    value: id
+                  }))}
+                  onChange={(value) => setSelectedDoctorId(value)}
+                  label="Médico"
+                />
+              </div>
+            )}
+
+            {selectedDoctor && (
+              <AppInput
+                id="doctorName"
+                label="Nome do médico"
+                type="text"
+                disabled
+                value={selectedDoctor.name}
+              />
+            )}
           </div>
+
           <div className={styles.wrapperRight}>
             <label htmlFor="specialties-select">Selecione a data</label>
             <div className={styles.pickerContainer}>
@@ -110,19 +130,25 @@ export default function AppointmentsView(
 
               <div className={styles.containerTime}>
                 <div className={styles.timeList}>
-                  <p>Horários Disponiveis</p>
+                  <p>Horários Disponíveis</p>
 
-                  {availableTimes.length === 0 && selectedDate && (
+                  {!selectedDate && (
+                    <p className={styles.emptyTimes}>
+                      Selecione uma especialidade e uma data.
+                    </p>
+                  )}
+
+                  {selectedDate && !selectedDoctorId && (
+                    <p className={styles.emptyTimes}>
+                      Selecione um médico para ver os horários.
+                    </p>
+                  )}
+
+                  {selectedDate && selectedDoctorId && availableTimes.length === 0 && (
                     <p className={styles.emptyTimes}>
                       Nenhum horário disponível neste dia.
                     </p>
                   )}
-                  {availableTimes.length === 0 &&
-                    selectedDate === undefined && (
-                      <p className={styles.emptyTimes}>
-                        Selecione uma especialidade e uma data.
-                      </p>
-                    )}
 
                   <div className={styles.times}>
                     {availableTimes.map((time) => (
