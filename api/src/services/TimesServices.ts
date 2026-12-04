@@ -2,6 +2,7 @@ import { ICreate } from '../interfaces/TimesInterfaces'
 import { DoctorsRepository } from '../repositories/DoctorsRepository'
 import { TimesRepository } from '../repositories/TimesRepository'
 import { convertHourToDateTime } from '../utils/util'
+import { startOfDay, endOfDay, getDay } from 'date-fns'
 
 class TimesServices {
 	private timesRepository: TimesRepository
@@ -11,8 +12,9 @@ class TimesServices {
 		this.timesRepository = new TimesRepository()
 		this.doctorsRepository = new DoctorsRepository()
 	}
+
 	async store({
-		days,
+		dates,
 		startHour,
 		endHour,
 		doctors_id,
@@ -22,62 +24,78 @@ class TimesServices {
 			doctors_id
 		)
 
-		if (findDoctorSpecialties?.specialties_id != specialties_id) {
+		if (findDoctorSpecialties?.specialties_id !== specialties_id) {
 			throw new Error('This doctor does not provide the specified specialty')
 		}
 
 		const formattedStart = convertHourToDateTime(startHour)
 		const formattedEnd = convertHourToDateTime(endHour)
 
-		const existingTimes = await this.timesRepository.findByDoctorAndDay(
-			doctors_id,
-			days
-		)
+		const results = []
 
-		const conflict = existingTimes.some((t) => {
-			const existingStart = new Date(t.startHour)
-			const existingEnd = new Date(t.endHour)
+		for (const dateStr of dates) {
+			const date = new Date(dateStr)
+			const days = getDay(date)
+			const startDate = startOfDay(date)
+			const endDate = endOfDay(date)
 
-			return formattedStart < existingEnd && existingStart < formattedEnd
-		})
+			const existingTimes = await this.timesRepository.findByDoctorAndDay(
+				doctors_id,
+				days
+			)
 
-		if (conflict) {
-			throw new Error('This doctor already has a schedule at this time')
+			const conflict = existingTimes.some((t) => {
+				const eStart = new Date(t.startDate)
+				const eEnd = new Date(t.endDate)
+				const sStart = new Date(t.startHour)
+				const sEnd = new Date(t.endHour)
+
+				const dateOverlap = startDate <= eEnd && endDate >= eStart
+				const hourOverlap =
+					formattedStart < sEnd && sStart < formattedEnd
+
+				return dateOverlap && hourOverlap
+			})
+
+			if (conflict) {
+				throw new Error(
+					`This doctor already has a schedule on ${dateStr} at this time`
+				)
+			}
+
+			const result = await this.timesRepository.create({
+				days,
+				startDate,
+				endDate,
+				startHour: formattedStart,
+				endHour: formattedEnd,
+				specialties_id,
+				doctors_id,
+			})
+
+			results.push(result)
 		}
 
-		const result = await this.timesRepository.create({
-			days,
-			startHour: formattedStart,
-			endHour: formattedEnd,
-			specialties_id,
-			doctors_id,
-		})
-
-		return result
+		return results
 	}
 
 	async find() {
-		const result = await this.timesRepository.allTimes()
-		return result
+		return this.timesRepository.allTimes()
 	}
+
 	async findBySpecialties(specialties_id: string) {
 		const result = await this.timesRepository.findBySpecialties(specialties_id)
-
 		if (result.length === 0) {
 			throw new Error("specialties_id doesn't exists")
 		}
-
-		console.log(result)
-
 		return result
 	}
+
 	async delete(id: string) {
 		const result = await this.timesRepository.delete(id)
-
 		if (!result) {
-			throw new Error("Patient doens't exists")
+			throw new Error("Time doesn't exists")
 		}
-
 		return result
 	}
 }

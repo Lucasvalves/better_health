@@ -1,5 +1,5 @@
 export interface ICreate {
-	days: number
+	dates: string[]
 	startHour: string
 	endHour: string
 	specialties_id: string
@@ -8,6 +8,8 @@ export interface ICreate {
 
 export interface ICreateDB {
 	days: number
+	startDate: Date
+	endDate: Date
 	startHour: Date
 	endHour: Date
 	specialties_id: string

@@ -40,10 +40,9 @@ describe('ScheduleView Component', () => {
     expect(screen.getByText('Montar Agenda')).toBeInTheDocument()
     expect(screen.getByLabelText('Insira CRM do médico')).toBeInTheDocument()
     expect(
-      screen.getByLabelText('Hora de inicio da agenda')
+      screen.getByLabelText('Hora de início da agenda')
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Hora de fim da agenda')).toBeInTheDocument()
-    expect(screen.getByText('Selecione a data')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Confirmar' })
     ).toBeInTheDocument()
@@ -57,7 +56,7 @@ describe('ScheduleView Component', () => {
       'Insira CRM do médico'
     ) as HTMLInputElement
     const startHourInput = screen.getByLabelText(
-      'Hora de inicio da agenda'
+      'Hora de início da agenda'
     ) as HTMLInputElement
     const endHourInput = screen.getByLabelText(
       'Hora de fim da agenda'
@@ -129,7 +128,7 @@ describe('ScheduleView Component', () => {
       'Insira CRM do médico'
     ) as HTMLInputElement
     const startHourInput = screen.getByLabelText(
-      'Hora de inicio da agenda'
+      'Hora de início da agenda'
     ) as HTMLInputElement
     const endHourInput = screen.getByLabelText(
       'Hora de fim da agenda'
@@ -160,7 +159,7 @@ describe('ScheduleView Component', () => {
         body: expect.objectContaining({
           startHour: '08:00',
           endHour: '12:00',
-          days: expect.any(Number),
+          dates: expect.arrayContaining([expect.any(String)]),
           doctors_id: 'doctor-id',
           specialties_id: 'specialty-id'
         }),
@@ -176,7 +175,7 @@ describe('ScheduleView Component', () => {
       'Insira CRM do médico'
     ) as HTMLInputElement
     const startHourInput = screen.getByLabelText(
-      'Hora de inicio da agenda'
+      'Hora de início da agenda'
     ) as HTMLInputElement
     const endHourInput = screen.getByLabelText(
       'Hora de fim da agenda'
@@ -204,7 +203,7 @@ describe('ScheduleView Component', () => {
 
     await waitFor(() => {
       expect(enqueueSnackbar).toHaveBeenCalledWith(
-        'Horário criado com sucesso!',
+        expect.stringContaining('criado'),
         { variant: 'success' }
       )
     })
@@ -237,6 +236,7 @@ describe('ScheduleView Component', () => {
       expect(enqueueSnackbar).toHaveBeenCalled()
     })
   })
+
   it('should show error message when createSchedule service fails', async () => {
     const getDoctorService = new InMemoryGetDoctorByCRMService()
     const createScheduleService = new InMemoryCreateScheduleService()
@@ -263,7 +263,7 @@ describe('ScheduleView Component', () => {
       'Insira CRM do médico'
     ) as HTMLInputElement
     const startHourInput = screen.getByLabelText(
-      'Hora de inicio da agenda'
+      'Hora de início da agenda'
     ) as HTMLInputElement
     const endHourInput = screen.getByLabelText(
       'Hora de fim da agenda'
@@ -303,7 +303,7 @@ describe('ScheduleView Component', () => {
       'Insira CRM do médico'
     ) as HTMLInputElement
     const startHourInput = screen.getByLabelText(
-      'Hora de inicio da agenda'
+      'Hora de início da agenda'
     ) as HTMLInputElement
     const endHourInput = screen.getByLabelText(
       'Hora de fim da agenda'

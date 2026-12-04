@@ -29,40 +29,14 @@
       @include field-label;
     }
 
-    .daysGrid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .dayChip {
-      padding: 10px 20px;
-      border-radius: var(--radius-md);
+    .dayPicker {
+      --rdp-accent-color: var(--primary-color);
+      --rdp-accent-background-color: var(--primary-soft);
       border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
       background-color: var(--secondary-color);
-      color: var(--primary-color);
       font-family: var(--font-poppins);
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-
-      &:hover {
-        background-color: var(--primary-soft);
-        border-color: var(--primary-color);
-      }
-    }
-
-    .dayChipActive {
-      @extend .dayChip;
-      background-color: var(--primary-color);
-      color: var(--secondary-color);
-      border-color: var(--primary-color);
-
-      &:hover {
-        background-color: var(--primary-dark);
-        border-color: var(--primary-dark);
-      }
     }
 
     .daysHint {

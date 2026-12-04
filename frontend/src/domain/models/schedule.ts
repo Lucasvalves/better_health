@@ -1,5 +1,5 @@
 export type Schedule = {
-  days: number
+  dates: string[]
   startHour: string
   endHour: string
   specialties_id: string

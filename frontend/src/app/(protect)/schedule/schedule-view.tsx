@@ -2,25 +2,31 @@
 import { ButtonGroup } from '@/presentation/components/ButtonGroup'
 import AppInput from '@/presentation/components/Inputs/AppInput'
 import styles from './page.module.scss'
-import { useScheduleModel, DAYS_OF_WEEK } from './schedule-model'
+import { useScheduleModel } from './schedule-model'
+import { DayPicker } from 'react-day-picker'
+import 'react-day-picker/style.css'
+import { ptBR } from 'date-fns/locale'
 
 export default function ScheduleView(
   methods: ReturnType<typeof useScheduleModel>
 ) {
   const {
     handleReset,
-    toggleDay,
+    selectedDates,
+    setSelectedDates,
     setCRMFinal,
     setCRM,
     handdlCreateSchedule,
     setStartHour,
     setEndHour,
-    selectedDays,
     doctor,
     crm,
     startHour,
     endHour,
   } = methods
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
 
   return (
     <div className={styles.page}>
@@ -75,25 +81,17 @@ export default function ScheduleView(
           </div>
           <div className={styles.wrapperRight}>
             <label className={styles.daysLabel}>Dias de atendimento</label>
-            <div className={styles.daysGrid}>
-              {DAYS_OF_WEEK.map((day) => {
-                const active = selectedDays.includes(day.value)
-                return (
-                  <button
-                    key={day.value}
-                    type="button"
-                    className={active ? styles.dayChipActive : styles.dayChip}
-                    aria-pressed={active}
-                    onClick={() => toggleDay(day.value)}
-                  >
-                    {day.label}
-                  </button>
-                )
-              })}
-            </div>
-            {selectedDays.length > 0 && (
+            <DayPicker
+              mode="multiple"
+              selected={selectedDates}
+              onSelect={(dates) => setSelectedDates(dates ?? [])}
+              locale={ptBR}
+              disabled={{ before: today }}
+              className={styles.dayPicker}
+            />
+            {selectedDates.length > 0 && (
               <p className={styles.daysHint}>
-                {selectedDays.length} dia{selectedDays.length > 1 ? 's' : ''} selecionado{selectedDays.length > 1 ? 's' : ''}
+                {selectedDates.length} dia{selectedDates.length > 1 ? 's' : ''} selecionado{selectedDates.length > 1 ? 's' : ''}
               </p>
             )}
           </div>

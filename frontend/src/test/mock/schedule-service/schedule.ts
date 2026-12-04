@@ -13,7 +13,7 @@ export class InMemoryCreateScheduleService
     }
 
     const scheduleBody: CreateScheduleBody = {
-      days: body.days,
+      dates: body.dates,
       startHour: body.startHour,
       endHour: body.endHour,
       specialties_id: body.specialties_id,

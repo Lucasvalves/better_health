@@ -10,7 +10,7 @@ export const scheduleSchema = z.object({
 
   endHour: z.string().min(1, 'Hora de fim é obrigatória'),
 
-  selectedDays: z
-    .array(z.number())
-    .min(1, 'Selecione pelo menos um dia da semana'),
+  selectedDates: z
+    .array(z.date())
+    .min(1, 'Selecione pelo menos um dia no calendário'),
 })

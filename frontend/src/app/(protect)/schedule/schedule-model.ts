@@ -21,18 +21,10 @@ type ApiError = {
   message?: string
 }
 
-export const DAYS_OF_WEEK = [
-  { label: 'Segunda', value: 1 },
-  { label: 'Terça', value: 2 },
-  { label: 'Quarta', value: 3 },
-  { label: 'Quinta', value: 4 },
-  { label: 'Sexta', value: 5 },
-]
-
 export const useScheduleModel = (props: ScheduleServiceRegistry) => {
   const { getDoctorByCRMService, createScheduleService } = props
 
-  const [selectedDays, setSelectedDays] = useState<number[]>([])
+  const [selectedDates, setSelectedDates] = useState<Date[]>([])
   const [crm, setCRM] = useState('')
   const [crmFinal, setCRMFinal] = useState('')
   const [startHour, setStartHour] = useState('')
@@ -71,12 +63,6 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
     },
   })
 
-  const toggleDay = (day: number) => {
-    setSelectedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-    )
-  }
-
   const handdlCreateSchedule = async (e: FormEvent) => {
     e.preventDefault()
 
@@ -85,7 +71,7 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
         crm: crmFinal,
         startHour,
         endHour,
-        selectedDays,
+        selectedDates,
       })
     } catch (error) {
       if (error instanceof ZodError) {
@@ -99,44 +85,34 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
       return
     }
 
-    const results = await Promise.allSettled(
-      selectedDays.map(
-        (day) =>
-          new Promise<void>((resolve, reject) => {
-            createSchedule(
-              {
-                body: {
-                  startHour,
-                  endHour,
-                  days: day,
-                  doctors_id: doctor.id!,
-                  specialties_id: doctor.specialties_id,
-                },
-                token,
-              },
-              { onSuccess: () => resolve(), onError: (err) => reject(err) }
+    const dates = selectedDates.map((d) => d.toISOString())
+
+    return new Promise<void>((resolve) => {
+      createSchedule(
+        {
+          body: {
+            dates,
+            startHour,
+            endHour,
+            doctors_id: doctor.id!,
+            specialties_id: doctor.specialties_id,
+          },
+          token,
+        },
+        {
+          onSuccess: () => {
+            enqueueSnackbar(
+              `${dates.length} horário${dates.length > 1 ? 's criados' : ' criado'} com sucesso!`,
+              { variant: 'success' }
             )
-          })
+            handleReset()
+            queryClient.removeQueries({ queryKey: ['doctor'] })
+            resolve()
+          },
+          onError: () => resolve(),
+        }
       )
-    )
-
-    const failed = results.filter((r) => r.status === 'rejected').length
-    const succeeded = results.length - failed
-
-    if (succeeded > 0 && failed === 0) {
-      enqueueSnackbar(
-        `${succeeded} horário${succeeded > 1 ? 's criados' : ' criado'} com sucesso!`,
-        { variant: 'success' }
-      )
-      handleReset()
-    } else if (succeeded > 0 && failed > 0) {
-      enqueueSnackbar(
-        `${succeeded} criado${succeeded > 1 ? 's' : ''}, ${failed} falhou${failed > 1 ? 'ram' : ''}.`,
-        { variant: 'warning' }
-      )
-    }
-
-    queryClient.removeQueries({ queryKey: ['doctor'] })
+    })
   }
 
   const handleReset = () => {
@@ -144,13 +120,13 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
     setCRM('')
     setStartHour('')
     setEndHour('')
-    setSelectedDays([])
+    setSelectedDates([])
   }
 
   return {
     handleReset,
-    selectedDays,
-    toggleDay,
+    selectedDates,
+    setSelectedDates,
     handdlCreateSchedule,
     setCRM,
     setStartHour,
