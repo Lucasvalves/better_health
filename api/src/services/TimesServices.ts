@@ -2,7 +2,7 @@ import { ICreate } from '../interfaces/TimesInterfaces'
 import { DoctorsRepository } from '../repositories/DoctorsRepository'
 import { TimesRepository } from '../repositories/TimesRepository'
 import { convertHourToDateTime } from '../utils/util'
-import { startOfDay, endOfDay, getDay } from 'date-fns'
+import { startOfDay, endOfDay, getDay, parseISO } from 'date-fns'
 
 class TimesServices {
 	private timesRepository: TimesRepository
@@ -19,6 +19,8 @@ class TimesServices {
 		endHour,
 		doctors_id,
 		specialties_id,
+		validFrom,
+		validUntil,
 	}: ICreate) {
 		const findDoctorSpecialties = await this.doctorsRepository.findDoctorId(
 			doctors_id
@@ -30,6 +32,10 @@ class TimesServices {
 
 		const formattedStart = convertHourToDateTime(startHour)
 		const formattedEnd = convertHourToDateTime(endHour)
+
+		// validFrom defaults to today, validUntil is optional
+		const resolvedValidFrom = validFrom ? parseISO(validFrom) : new Date()
+		const resolvedValidUntil = validUntil ? parseISO(validUntil) : null
 
 		const results = []
 
@@ -51,8 +57,7 @@ class TimesServices {
 				const sEnd = new Date(t.endHour)
 
 				const dateOverlap = startDate <= eEnd && endDate >= eStart
-				const hourOverlap =
-					formattedStart < sEnd && sStart < formattedEnd
+				const hourOverlap = formattedStart < sEnd && sStart < formattedEnd
 
 				return dateOverlap && hourOverlap
 			})
@@ -65,6 +70,8 @@ class TimesServices {
 
 			const result = await this.timesRepository.create({
 				days,
+				validFrom: resolvedValidFrom,
+				validUntil: resolvedValidUntil,
 				startDate,
 				endDate,
 				startHour: formattedStart,

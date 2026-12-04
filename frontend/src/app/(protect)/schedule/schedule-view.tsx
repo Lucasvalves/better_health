@@ -86,7 +86,7 @@ export default function ScheduleView(
               selected={selectedDates}
               onSelect={(dates) => setSelectedDates(dates ?? [])}
               locale={ptBR}
-              disabled={{ before: today }}
+              disabled={[{ before: today }, { dayOfWeek: [0, 6] }]}
               className={styles.dayPicker}
             />
             {selectedDates.length > 0 && (

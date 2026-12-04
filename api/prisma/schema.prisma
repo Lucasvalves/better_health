@@ -63,6 +63,8 @@ model Appointments {
 model Times {
   id               String      @id @default(uuid())
   days             Int
+  validFrom        DateTime
+  validUntil       DateTime?
   startDate        DateTime
   endDate          DateTime
   registrationDate DateTime    @default(now())

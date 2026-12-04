@@ -4,6 +4,8 @@ import { ICreateDB } from '../interfaces/TimesInterfaces'
 class TimesRepository {
 	async create({
 		days,
+		validFrom,
+		validUntil,
 		startDate,
 		endDate,
 		startHour,
@@ -14,6 +16,8 @@ class TimesRepository {
 		const result = await prisma.times.create({
 			data: {
 				days,
+				validFrom,
+				validUntil,
 				startDate,
 				endDate,
 				startHour,
@@ -61,6 +65,11 @@ class TimesRepository {
 				days: day,
 				startDate: { lte: now },
 				endDate: { gte: now },
+				validFrom: { lte: now },
+				OR: [
+					{ validUntil: null },
+					{ validUntil: { gte: now } },
+				],
 			},
 		})
 		return result
