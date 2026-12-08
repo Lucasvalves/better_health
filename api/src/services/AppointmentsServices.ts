@@ -65,6 +65,7 @@ class AppointmentsServices {
 		const doctorTimes = await this.timesRepository.findByDoctorAndDay(
 			doctors_id,
 			dayOfWeek,
+			new Date(date),
 		)
 
 		if (doctorTimes.length === 0) {

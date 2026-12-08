@@ -57,14 +57,17 @@ class TimesRepository {
 		return result
 	}
 
-	async findByDoctorAndDay(doctors_id: string, day: number) {
+	// date: the appointment date being booked (or the day being checked)
+	async findByDoctorAndDay(doctors_id: string, day: number, date: Date) {
 		const now = new Date()
 		const result = await prisma.times.findMany({
 			where: {
 				doctors_id,
 				days: day,
-				startDate: { lte: now },
-				endDate: { gte: now },
+				// The Times record must cover this specific date
+				startDate: { lte: date },
+				endDate: { gte: date },
+				// The schedule must still be in its validity window
 				validFrom: { lte: now },
 				OR: [
 					{ validUntil: null },

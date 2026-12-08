@@ -47,7 +47,8 @@ class TimesServices {
 
 			const existingTimes = await this.timesRepository.findByDoctorAndDay(
 				doctors_id,
-				days
+				days,
+				startDate
 			)
 
 			const conflict = existingTimes.some((t) => {
