@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 export type ModelConfig = {
   apiKey: string
   httpReferer: string
@@ -16,6 +18,13 @@ export type ModelConfig = {
 
   models: string[]
   temperature: number
+
+  embeddingModel: string
+  rag: {
+    docsDir: string
+    topK: number
+    minScore: number
+  }
 }
 
 console.assert(
@@ -33,6 +42,7 @@ export const config: ModelConfig = {
   timeZone: 'America/Sao_Paulo',
   models: [
     // https://openrouter.ai/models?fmt=cards&max_price=0&supported_parameters=response_format
+    'deepseek/deepseek-v4.1-flash-1017',
     'nvidia/nemotron-3.5-super-vl:free'
   ],
   provider: {
@@ -41,5 +51,11 @@ export const config: ModelConfig = {
       partition: 'none'
     }
   },
-  temperature: 0.7
+  temperature: 0.1,
+  embeddingModel: 'nvidia/nemotron-3.5-embed-1b:free',
+  rag: {
+    docsDir: fileURLToPath(new URL('../docs/rag', import.meta.url)),
+    topK: 4,
+    minScore: 0.2
+  }
 }

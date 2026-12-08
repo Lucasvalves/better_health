@@ -22,7 +22,7 @@ Use somente especialidades que existam no catálogo real da clínica. Se o catá
 
 **Preferência de uso neste projeto:** fallback para adultos quando o relato é inespecífico, há sintomas de várias áreas sem predominância ou não há evidência suficiente para sugerir uma especialidade específica.
 
-Não use Clínico Geral como forma de contornar uma situação potencialmente urgente. Consulte `safety_guidelines.md` primeiro.
+Não use Clínico Geral como forma de contornar uma situação potencialmente urgente. Esses casos são tratados antes por a camada de segurança do assistente.
 
 ## Pediatria
 
@@ -38,7 +38,7 @@ Não use Clínico Geral como forma de contornar uma situação potencialmente ur
 
 **Exemplos de motivos relatados:** palpitações, acompanhamento de condição cardiovascular já conhecida ou avaliação de queixas cardiovasculares previamente orientadas por profissional.
 
-**Atenção:** dor torácica súbita ou intensa, especialmente quando acompanhada de falta de ar, suor intenso, náusea ou desmaio, não deve ser direcionada para uma consulta eletiva de Cardiologia. Consulte `safety_guidelines.md`.
+**Atenção:** dor torácica súbita ou intensa, especialmente quando acompanhada de falta de ar, suor intenso, náusea ou desmaio, não deve ser direcionada para uma consulta eletiva de Cardiologia. Esses casos são tratados antes por a camada de segurança do assistente.
 
 ## Dermatologia
 
@@ -76,7 +76,7 @@ Sangramento intenso, dor intensa, desmaio ou sintomas durante a gestação exige
 
 **Exemplos de motivos relatados:** acompanhamento de enxaqueca ou condição neurológica conhecida, tremores persistentes, alterações de sensibilidade e queixas neurológicas recorrentes já avaliadas.
 
-Fraqueza súbita em um lado do corpo, alteração súbita da fala, assimetria facial ou perda súbita de consciência exigem atenção imediata conforme `safety_guidelines.md`.
+Fraqueza súbita em um lado do corpo, alteração súbita da fala, assimetria facial ou perda súbita de consciência exigem atenção imediata e são tratadas antes por a camada de segurança do assistente.
 
 ## Oftalmologia
 
@@ -124,7 +124,7 @@ Incapacidade súbita de urinar, sangue em grande quantidade na urina, dor intens
 
 **Exemplos de motivos relatados:** acompanhamento psiquiátrico, sintomas persistentes de saúde mental ou revisão de cuidado já em andamento.
 
-Relatos de tentativa de suicídio, intenção imediata de autoagressão ou risco iminente não devem seguir para agendamento eletivo. Consulte `safety_guidelines.md` e oriente busca de ajuda imediata.
+Relatos de tentativa de suicídio, intenção imediata de autoagressão ou risco iminente não devem seguir para agendamento eletivo. Esses casos são tratados antes por a camada de segurança do assistente, que orienta a busca de ajuda imediata.
 
 ---
 

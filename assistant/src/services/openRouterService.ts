@@ -1,4 +1,4 @@
-import { ChatOpenAI } from "@langchain/openai";
+import { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai";
 import { config, type ModelConfig } from "../config.ts";
 import { z } from 'zod/v3'
 import { createAgent, HumanMessage, providerStrategy, SystemMessage } from "langchain";
@@ -61,4 +61,21 @@ export class OpenRouterService {
             }
         }
     }
+}
+
+export function createOpenRouterEmbeddings(configOverride?: ModelConfig) {
+    const modelConfig = configOverride ?? config
+
+    return new OpenAIEmbeddings({
+        apiKey: modelConfig.apiKey,
+        model: modelConfig.embeddingModel,
+        encodingFormat: 'float',
+        configuration: {
+            baseURL: 'https://openrouter.ai/api/v1',
+            defaultHeaders: {
+                'HTTP-Referer': modelConfig.httpReferer,
+                'X-Title': modelConfig.xTitle
+            }
+        }
+    })
 }

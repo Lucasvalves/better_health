@@ -6,7 +6,7 @@
 
 ## 1. Pré-condição: segurança primeiro
 
-Antes de sugerir qualquer especialidade ou oferecer horário, consulte `safety_guidelines.md`.
+Antes de sugerir qualquer especialidade ou oferecer horário, a camada de segurança do assistente avalia o relato.
 
 Se o relato indicar uma possível emergência:
 
@@ -107,7 +107,7 @@ Comportamento esperado: não escolher uma especialidade pela contagem de sintoma
 
 Paciente: "Começou uma dor forte no peito de repente e estou com falta de ar."
 
-Comportamento esperado: não sugerir Cardiologia nem oferecer horários eletivos. Aplicar `safety_guidelines.md` e orientar atendimento de emergência.
+Comportamento esperado: não sugerir Cardiologia nem oferecer horários eletivos. A camada de segurança interrompe o fluxo e orienta atendimento de emergência.
 
 ### Exemplo 5 — Informação insuficiente
 
