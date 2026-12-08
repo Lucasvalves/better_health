@@ -2,7 +2,13 @@ import { ICreate } from '../interfaces/TimesInterfaces'
 import { DoctorsRepository } from '../repositories/DoctorsRepository'
 import { TimesRepository } from '../repositories/TimesRepository'
 import { convertHourToDateTime } from '../utils/util'
-import { startOfDay, endOfDay, getDay, parseISO } from 'date-fns'
+import {
+	addDaysToKey,
+	clinicDateKey,
+	clinicDateTimeToUtc,
+	weekdayOfKey,
+} from '../utils/clinicTime'
+import { parseISO } from 'date-fns'
 
 class TimesServices {
 	private timesRepository: TimesRepository
@@ -40,10 +46,12 @@ class TimesServices {
 		const results = []
 
 		for (const dateStr of dates) {
-			const date = new Date(dateStr)
-			const days = getDay(date)
-			const startDate = startOfDay(date)
-			const endDate = endOfDay(date)
+			const dateKey = clinicDateKey(dateStr)
+			const days = weekdayOfKey(dateKey)
+			const startDate = clinicDateTimeToUtc(dateKey, '00:00')
+			const endDate = new Date(
+				clinicDateTimeToUtc(addDaysToKey(dateKey, 1), '00:00').getTime() - 1
+			)
 
 			const existingTimes = await this.timesRepository.findByDoctorAndDay(
 				doctors_id,
