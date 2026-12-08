@@ -1,4 +1,5 @@
 'use client'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
 import { Patient } from '../../../domain/models/patient'
 import { FormEvent, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
@@ -37,7 +38,7 @@ export const useRegisterPatientModel = (props: PatientServiceRegistry) => {
   >({
     mutationFn: ({ body, token }) => createPatientService.exec({ body, token }),
     onError: (err) => {
-      const message = err.response?.data?.message || 'Erro ao criar Paciente.'
+      const message = translateError(err.response?.data?.message, 'Erro ao criar Paciente.')
       enqueueSnackbar(message, { variant: 'error' })
     },
     onSuccess: () => {

@@ -1,4 +1,5 @@
 'use client'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -127,7 +128,7 @@ export const useSearchAppointmentsModel = (
       })
     },
     onError: (err) => {
-      const msg = err.response?.data?.message || 'Erro ao deletar consulta.'
+      const msg = translateError(err.response?.data?.message, 'Erro ao deletar consulta.')
       enqueueSnackbar(msg, { variant: 'error' })
       queryClient.invalidateQueries({ queryKey: ['appointmentsPatient'] })
     }
@@ -148,7 +149,7 @@ export const useSearchAppointmentsModel = (
       queryClient.invalidateQueries({ queryKey: ['appointmentsPatient'] })
     },
     onError: (err) => {
-      const msg = err.response?.data?.message || 'Erro ao deletar consulta.'
+      const msg = translateError(err.response?.data?.message, 'Erro ao deletar consulta.')
       enqueueSnackbar(msg, { variant: 'error' })
       queryClient.invalidateQueries({ queryKey: ['appointmentsPatient'] })
     }

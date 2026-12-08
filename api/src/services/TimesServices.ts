@@ -27,7 +27,7 @@ class TimesServices {
 		)
 
 		if (findDoctorSpecialties?.specialties_id !== specialties_id) {
-			throw new Error('This doctor does not provide the specified specialty')
+			throw new Error('Este médico não atende esta especialidade.')
 		}
 
 		const formattedStart = convertHourToDateTime(startHour)
@@ -65,7 +65,7 @@ class TimesServices {
 
 			if (conflict) {
 				throw new Error(
-					`This doctor already has a schedule on ${dateStr} at this time`
+					`O médico já possui uma agenda em ${dateStr} neste horário.`
 				)
 			}
 
@@ -94,7 +94,7 @@ class TimesServices {
 	async findBySpecialties(specialties_id: string) {
 		const result = await this.timesRepository.findBySpecialties(specialties_id)
 		if (result.length === 0) {
-			throw new Error("specialties_id doesn't exists")
+			throw new Error('Especialidade não encontrada.')
 		}
 		return result
 	}
@@ -102,7 +102,7 @@ class TimesServices {
 	async delete(id: string) {
 		const result = await this.timesRepository.delete(id)
 		if (!result) {
-			throw new Error("Time doesn't exists")
+			throw new Error('Agenda não encontrada.')
 		}
 		return result
 	}

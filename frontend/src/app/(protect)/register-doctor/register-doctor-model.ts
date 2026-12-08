@@ -1,4 +1,5 @@
 'use client'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
 import { Specialty } from './../../../domain/models/specialty'
 import { Doctor } from '../../../domain/models/doctor'
 import { FormEvent, useState } from 'react'
@@ -57,7 +58,7 @@ export const useRegisterDoctorModel = (props: DoctorServiceRegistry) => {
       queryClient.invalidateQueries({ queryKey: ['specialties'] })
     },
     onError: (err) => {
-      const message = err.response?.data?.message || 'Erro ao criar Médico.'
+      const message = translateError(err.response?.data?.message, 'Erro ao criar Médico.')
       enqueueSnackbar(message, { variant: 'error' })
     }
   })

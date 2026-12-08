@@ -23,18 +23,18 @@ class UsersServices {
 	async auth(email: string, password: string) {
 		const findUser = await this.usersRepository.findUserByEmail(email)
 		if (!findUser) {
-			throw new Error('User or password invalid')
+			throw new Error('Usuário ou senha inválidos.')
 		}
 
 		const passwordMatch = await compare(password, findUser.password)
 
 		if (!passwordMatch) {
-			throw new Error('User or password invalid')
+			throw new Error('Usuário ou senha inválidos.')
 		}
 		let scretKey: string | undefined = process.env.ACCESS_KEY_TOKEN
 
 		if (!scretKey) {
-			throw new Error('There is no token key')
+			throw new Error('Chave de token não configurada.')
 		}
 		const token = sign({ email }, scretKey, {
 			subject: findUser.id,
@@ -56,10 +56,10 @@ class UsersServices {
 			const findUserById = await this.usersRepository.findUserById(user_id)
 			console.log('🚀 ~ UsersServices ~ update ~ findUserById:', findUserById)
 			if (!findUserById) {
-				throw new Error('User not found')
+				throw new Error('Usuário não encontrado.')
 			}
 			if (oldPassword === newPassword) {
-				throw new Error('Both passwords are the same')
+				throw new Error('A nova senha deve ser diferente da atual.')
 			}
 
 			console.log('OldPassword:', oldPassword)
@@ -68,7 +68,7 @@ class UsersServices {
 			console.log('🚀 ~ UsersServices ~ update ~ passwordMatch:', passwordMatch)
 
 			if (!passwordMatch) {
-				throw new Error('Password invalid.')
+				throw new Error('Senha incorreta.')
 			}
 			password = await hash(newPassword, 10)
 
@@ -99,7 +99,7 @@ class UsersServices {
 	async findUserById(id: string) {
 		const result = await this.usersRepository.findUserById(id)
 
-		if (!result) throw new Error("User doens't exists")
+		if (!result) throw new Error('Usuário não encontrado.')
 
 		return result
 	}

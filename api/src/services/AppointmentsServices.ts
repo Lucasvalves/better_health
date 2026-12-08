@@ -51,13 +51,13 @@ class AppointmentsServices {
 		const patients = await this.patientsRepository.findPatient(patients_id)
 
 		if (!specialty) {
-			throw new Error('Invalid specialty')
+			throw new Error('Especialidade inválida.')
 		}
 		if (specialty?.id != doctors?.specialties_id) {
-			throw new Error('This doctor does not provide the specified specialty')
+			throw new Error('Este médico não atende esta especialidade.')
 		}
 		if (!patients) {
-			throw new Error('Invalid patient')
+			throw new Error('Paciente inválido.')
 		}
 
 		const dayOfWeek = getDay(date)
@@ -69,7 +69,7 @@ class AppointmentsServices {
 		)
 
 		if (doctorTimes.length === 0) {
-			throw new Error('This doctor is not available on this day')
+			throw new Error('O médico não possui agenda neste dia.')
 		}
 
 		const appointmentStart = new Date(date)
@@ -83,7 +83,7 @@ class AppointmentsServices {
 		})
 
 		if (!fitsInSchedule) {
-			throw new Error('This time is outside the doctor schedule')
+			throw new Error('O horário está fora da agenda do médico.')
 		}
 
 		const existingAppointments =
@@ -100,7 +100,7 @@ class AppointmentsServices {
 		})
 
 		if (hasConflict) {
-			throw new Error('This doctor already has an appointment at this time')
+			throw new Error('O médico já possui uma consulta neste horário.')
 		}
 
 		const result = await this.appointmentsRepository.create({
@@ -138,13 +138,13 @@ class AppointmentsServices {
 			return result
 		}
 
-		throw new Error('Start date or end date not specified')
+		throw new Error('Data inicial ou final não informada.')
 	}
 
 	async availableDays({ date, specialties_id }: ICreateAvailableDays) {
 		const specialty = await this.specialtiesRepository.find(specialties_id)
 		if (!specialty) {
-			throw new Error("Specialty doens't exists")
+			throw new Error('Especialidade não encontrada.')
 		}
 		const schedule = []
 		let doctrs: IObject = []
@@ -244,7 +244,7 @@ class AppointmentsServices {
 		const patient = await this.patientsRepository.findPatient(patient_id)
 
 		if (!patient) {
-			throw new Error('Invalid patient')
+			throw new Error('Paciente inválido.')
 		}
 
 		const result =
@@ -257,7 +257,7 @@ class AppointmentsServices {
 		const appointment = await this.appointmentsRepository.findAppointment(id)
 
 		if (!appointment) {
-			throw new Error("Appointment t doens't exists")
+			throw new Error('Consulta não encontrada.')
 		}
 
 		const result = await this.appointmentsRepository.delete(id)
@@ -269,7 +269,7 @@ class AppointmentsServices {
 		const appointment = await this.appointmentsRepository.findAppointment(id)
 
 		if (!appointment) {
-			throw new Error("Appointment t doens't exists")
+			throw new Error('Consulta não encontrada.')
 		}
 
 		const specialty = await this.specialtiesRepository.find(
@@ -277,7 +277,7 @@ class AppointmentsServices {
 		)
 
 		if (!specialty) {
-			throw new Error('Invalid specialty')
+			throw new Error('Especialidade inválida.')
 		}
 
 		const appointmentStart = new Date(newDate)
@@ -307,7 +307,7 @@ class AppointmentsServices {
 		})
 
 		if (hasConflict) {
-			throw new Error('This doctor already has an appointment at this time')
+			throw new Error('O médico já possui uma consulta neste horário.')
 		}
 
 		const result = await this.appointmentsRepository.update(

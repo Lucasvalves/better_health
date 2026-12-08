@@ -17,11 +17,11 @@ class DoctorsServices {
 		console.log(name, crm, specialties_id, user_id );
 
 		if (!findSpecialty ) {
-			throw new Error("This specialty doesn't exists")
+			throw new Error('Especialidade não encontrada.')
 		}
 
 		if (findDoctor) {
-			throw new Error('This CRM already exists')
+			throw new Error('Este CRM já está cadastrado.')
 		}
 
 		const result = await this.doctorsRepository.create({
@@ -43,7 +43,7 @@ class DoctorsServices {
 		const result = await this.doctorsRepository.findDoctorId(id)
 
 		if (!result) {
-			throw new Error("Doctor t doens't exists")
+			throw new Error('Médico não encontrado.')
 		}
 
 		return result
@@ -53,7 +53,7 @@ class DoctorsServices {
 		const result = await this.doctorsRepository.findByCrm(crm)
 
 		if (!result) {
-			throw new Error("Doctor doens't exists")
+			throw new Error('Médico não encontrado.')
 		}
 
 		return result
@@ -62,7 +62,7 @@ class DoctorsServices {
 		const result = await this.doctorsRepository.delete(id)
 
 		if (!result) {
-			throw new Error("Doctor doens't exists")
+			throw new Error('Médico não encontrado.')
 		}
 
 		return result

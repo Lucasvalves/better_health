@@ -1,4 +1,5 @@
 'use client'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
 import { Specialty } from './../../../domain/models/specialty'
 import { FormEvent, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
@@ -39,7 +40,7 @@ export const useRegisterSpecialtyModel = (props: UserServiceRegistry) => {
       createSpecialtyService.exec({ body, token }),
     onError: (err) => {
       const message =
-        err.response?.data?.message || 'Erro ao criar Especialidade.'
+        translateError(err.response?.data?.message, 'Erro ao criar Especialidade.')
       enqueueSnackbar(message, { variant: 'error' })
     },
     onSuccess: () => {

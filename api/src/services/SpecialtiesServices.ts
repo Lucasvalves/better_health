@@ -11,7 +11,7 @@ class SpecialtiesServices {
 		)
 
 		if (findSpecialty) {
-			throw new Error('Specialty already exists')
+			throw new Error('Esta especialidade já está cadastrada.')
 		}
 
 		const duration = new Date('2029-02-01T00:30:00.000Z')
@@ -29,7 +29,7 @@ class SpecialtiesServices {
 		const findSpecialty = await this.specialtiesRepository.find(id)
 
 		if (!findSpecialty) {
-			throw new Error('Specialty not found')
+			throw new Error('Especialidade não encontrada.')
 		}
 
 		return findSpecialty

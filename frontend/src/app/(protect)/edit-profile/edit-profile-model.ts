@@ -76,7 +76,7 @@ export default function useEditProfileModel({
 
     onError: (err) => {
       enqueueSnackbar(
-        err.response?.data?.message || 'Erro ao atualizar usuário.',
+        translateError(err.response?.data?.message, 'Erro ao atualizar usuário.'),
         { variant: 'error' }
       )
     }

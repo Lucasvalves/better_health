@@ -1,4 +1,5 @@
 'use client'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
@@ -168,7 +169,7 @@ export const useAppointmentsModel = (props: AppointmentsServiceRegistry) => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] })
     },
     onError: (err) => {
-      const msg = err.response?.data?.message || 'Erro ao criar consulta.'
+      const msg = translateError(err.response?.data?.message, 'Erro ao criar consulta.')
       enqueueSnackbar(msg, { variant: 'error' })
     }
   })

@@ -10,7 +10,7 @@ class PatientsServices {
 	async create({ name, cpf, user_id, phone, email }: ICreate) {
 		const findByPatient = await this.patientsRepository.findByCpf(cpf)
 
-		if (findByPatient) throw new Error('This CPF already exists')
+		if (findByPatient) throw new Error('Este CPF já está cadastrado.')
 
 		const create = await this.patientsRepository.create({
 			name,
@@ -30,14 +30,14 @@ class PatientsServices {
 	async findPatientsById(id: string) {
 		const result = await this.patientsRepository.findPatient(id)
 
-		if (!result) throw new Error("Patient doens't exists")
+		if (!result) throw new Error('Paciente não encontrado.')
 
 		return result
 	}
 	async findPatientsByCpf(cpf: string) {
 		const result = await this.patientsRepository.findByCpf(cpf)
 
-		if (!result) throw new Error("Patient doens't exists")
+		if (!result) throw new Error('Paciente não encontrado.')
 
 		return result
 	}
@@ -51,7 +51,7 @@ class PatientsServices {
 			const findPhone = await this.patientsRepository.findByPhone(id, phone)
 
 			if (findByPatient) {
-				throw new Error('This CPF was registered for another patient')
+				throw new Error('Este CPF já está vinculado a outro paciente.')
 			}
 			if (findPhone) {
 				const result = await this.patientsRepository.updateCpfAndName(
@@ -72,7 +72,7 @@ class PatientsServices {
 			return result
 		}
 
-		if (findPhone) throw new Error('Phone number is the same')
+		if (findPhone) throw new Error('O número de telefone é o mesmo já cadastrado.')
 
 		const result = await this.patientsRepository.updatePhone(id, phone)
 
@@ -82,7 +82,7 @@ class PatientsServices {
 		const result = await this.patientsRepository.delete(id)
 
 		if (!result) {
-			throw new Error("Patient doens't exists")
+			throw new Error('Paciente não encontrado.')
 		}
 
 		return result

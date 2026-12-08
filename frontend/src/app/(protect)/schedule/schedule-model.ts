@@ -1,4 +1,5 @@
 'use client'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
 import { CreateScheduleServiceContract } from './../../../data/schedule-service/create-times-service/create-schedule-service'
 import { FormEvent, useState } from 'react'
 import Cookies from 'js-cookie'
@@ -57,7 +58,7 @@ export const useScheduleModel = (props: ScheduleServiceRegistry) => {
     mutationFn: ({ body, token }) =>
       createScheduleService.exec({ body, token }),
     onError: (err) => {
-      enqueueSnackbar(err.response?.data?.message || 'Erro ao criar horário.', {
+      enqueueSnackbar(translateError(err.response?.data?.message, 'Erro ao criar horário.'), {
         variant: 'error',
       })
     },
