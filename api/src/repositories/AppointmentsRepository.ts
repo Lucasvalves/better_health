@@ -1,4 +1,4 @@
-import { endOfDay, startOfDay } from 'date-fns'
+import { clinicDayRange } from '../utils/clinicTime'
 import { prisma } from '../database/prisma'
 import { ICreate, IRangeRepository } from '../interfaces/AppointmentsInterface'
 
@@ -39,14 +39,15 @@ class AppointmentsRepository {
 		return result
 	}
 	async findByDoctorsId(doctors_id: string, lastDay: Date) {
+		const day = clinicDayRange(lastDay)
 		const result = await prisma.appointments.findMany({
 			where: {
 				doctors_id,
 
 				date: {
 					//trazendo agendamentos do doctor no dia informado
-					gte: startOfDay(lastDay),
-					lt: endOfDay(lastDay),
+					gte: day.start,
+					lt: day.end,
 				},
 			},
 			select: {
