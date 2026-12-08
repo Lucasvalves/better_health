@@ -6,6 +6,8 @@ import { UpdateUserServiceContract } from '@/data/user-service/update-user-servi
 import { AxiosError } from 'axios'
 import Cookies from 'js-cookie'
 import { GetUserServiceContract } from '@/data/user-service/get-user-service/get-user-service'
+import { translateError } from '@/shared/utils/helpers/errorMessages'
+
 
 type ApiError = { message?: string }
 
