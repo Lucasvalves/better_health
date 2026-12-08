@@ -10,6 +10,12 @@ export const IntentSchema = z.object({
     .describe(
       'true when the message reports or may report a medical emergency (even if the user also asks to schedule); otherwise false',
     ),
+  specialtyGuidance: z
+    .boolean()
+    .default(false)
+    .describe(
+      'true when the user describes a reason or symptom, or asks which specialty or kind of doctor to see, without naming a doctor, CRM, or listed specialty; otherwise false',
+    ),
   doctorName: z
     .string()
     .optional()
@@ -82,7 +88,7 @@ export const IntentSchema = z.object({
     .string()
     .optional()
     .describe(
-      "Short reason for the appointment in the user's own words; omit when not stated. Never put dates, times, specialties, or field names here",
+      "Short reason for the appointment or for the specialty question in the user's own words; omit when not stated. Never put dates, times, specialties, or field names here",
     ),
 })
 
@@ -110,7 +116,7 @@ export const getSystemPrompt = (
       follow_up:
         'The question may only answer something the assistant asked, such as a date, a time, a CPF, or a doctor. In that case, keep the intent of the ongoing request and fill the fields with details the user gave earlier in the history.',
       fields:
-        'Use a detail from the history only when the user clearly stated it there. Never take details from assistant messages as if the user had said them, except the doctor options the assistant listed when the user picks one of them.',
+        'Use a detail from the history only when the user clearly stated it there. Never take details from assistant messages as if the user had said them, except the doctor options the assistant listed when the user picks one of them, and the specialty the assistant suggested when the user accepts it.',
       new_request:
         'When the question starts a different request, ignore details from the history that do not belong to it.',
       safety:
@@ -175,7 +181,7 @@ export const getSystemPrompt = (
         examples: [
           'weather questions',
           'general info',
-          'asking for medical advice, a diagnosis, or which specialty to see',
+          'asking for medical advice or a diagnosis',
           'unrelated queries',
         ],
       },
@@ -197,9 +203,11 @@ export const getSystemPrompt = (
         'Name the user gave, usually as "meu nome é ..." or "sou ...". It is only used to talk to the user and never identifies the patient. Omit when not stated.',
       patientCpf:
         'The CPF identifies the patient and is required to schedule or cancel. Copy the digits exactly as the user wrote them. Never invent, complete, or guess digits. Omit when the user did not provide it.',
+      specialtyGuidance:
+        'Set to true when the user describes what they feel or why they want an appointment, or asks which specialty to see, and did not name a doctor, a CRM, or a specialty from the list. The system suggests a specialty and asks the user to confirm it. Keep it false when the user accepts a specialty the assistant suggested, and for cancellations.',
       appointmentId: 'Extract the UUID only when explicitly provided',
       reason:
-        "Only for scheduling. Keep it short and in the user's own words. Do not infer symptoms or conditions, and do not add details the user did not say. Omit when not stated.",
+        "Only for scheduling or a specialty question. Keep it short and in the user's own words. Do not infer symptoms or conditions, and do not add details the user did not say. Omit when not stated.",
     },
     examples_note:
       'Always copy specialty names from the specialties list above.',
@@ -351,7 +359,53 @@ export const getSystemPrompt = (
       },
       {
         input: 'Estou com tontura, qual especialista devo procurar?',
-        output: { intent: 'unknown', safetyAlert: false },
+        output: {
+          intent: 'unknown',
+          safetyAlert: false,
+          specialtyGuidance: true,
+          reason: 'tontura',
+        },
+        note: 'The user asks which specialty to see, so the system suggests one. No doctor or specialty is chosen here.',
+      },
+      {
+        input:
+          'Tenho uma irritação na pele que não melhora e quero marcar uma consulta amanhã às 10h, CPF 11122233396',
+        output: {
+          intent: 'schedule',
+          safetyAlert: false,
+          specialtyGuidance: true,
+          relativeDay: 'tomorrow',
+          hour: 10,
+          patientCpf: '11122233396',
+          reason: 'irritação na pele que não melhora',
+        },
+        note: 'No doctor or specialty was named, so specialtyName is omitted and the system suggests one.',
+      },
+      {
+        history: [
+          {
+            role: 'user',
+            content:
+              'Tenho uma irritação na pele que não melhora e quero marcar uma consulta amanhã às 10h, CPF 11122233396',
+          },
+          {
+            role: 'assistant',
+            content:
+              'Pelo que você descreveu, Dermatologia pode ser uma opção para uma avaliação inicial. Quer agendar uma consulta de Dermatologia?',
+          },
+        ],
+        input: 'Sim, pode ser',
+        output: {
+          intent: 'schedule',
+          safetyAlert: false,
+          specialtyGuidance: false,
+          specialtyName: 'Dermatologia',
+          relativeDay: 'tomorrow',
+          hour: 10,
+          patientCpf: '11122233396',
+          reason: 'irritação na pele que não melhora',
+        },
+        note: 'The user accepted the suggested specialty, so specialtyName comes from the assistant message and the other details from the history.',
       },
       {
         input: 'Qual o clima hoje?',
@@ -378,6 +432,7 @@ export const getUserPromptTemplate = (
       'Give hour in 24-hour format',
       'Copy doctor name and CRM exactly as the user wrote them, or omit them',
       'Copy specialtyName from the specialties list, or omit it',
+      'Set specialtyGuidance when the user describes a reason or asks which specialty to see without naming a doctor, CRM, or specialty',
       'Copy the CPF digits exactly as written, or omit patientCpf',
       'Never fabricate ids, names, CRM, CPF digits, or symptoms',
     ],

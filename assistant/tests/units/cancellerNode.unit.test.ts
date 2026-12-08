@@ -69,7 +69,38 @@ describe('canceller node', () => {
     )
 
     assert.equal(calls.length, 0)
-    assert.equal(result.actionError, 'Appointment ID or doctor and datetime are required')
+    assert.deepEqual(result.missingFields, ['doctor', 'datetime'])
+    assert.equal(
+      result.actionError,
+      'Doctor name or CRM is required, Appointment datetime is required',
+    )
+  })
+
+  it('asks for every missing field at once', async () => {
+    const { calls, service } = spyService()
+
+    const result = await createCancellerNode(service)(
+      state({ patientCpf: undefined, doctorName: undefined, datetime: undefined }),
+    )
+
+    assert.equal(calls.length, 0)
+    assert.deepEqual(result.missingFields, ['patientCpf', 'doctor', 'datetime'])
+  })
+
+  it('needs only the CPF when the appointment id is given', async () => {
+    const { calls, service } = spyService()
+
+    const result = await createCancellerNode(service)(
+      state({
+        patientCpf: undefined,
+        doctorName: undefined,
+        datetime: undefined,
+        appointmentId: '0d1da9fd-3ca5-4f65-b7b5-0865289f8ca8',
+      }),
+    )
+
+    assert.equal(calls.length, 0)
+    assert.deepEqual(result.missingFields, ['patientCpf'])
   })
 
   it('cancels identifying the doctor by CRM', async () => {

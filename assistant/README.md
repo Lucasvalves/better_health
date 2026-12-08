@@ -62,9 +62,10 @@ The response includes `intent`, `actionSuccess`, `actionError`, `error`, the ext
 Defined in `src/graph/graph.ts`:
 
 ```
-START → identifyIntent ─┬─ schedule ─► message → END
-                        ├─ cancel   ─► message → END
-                        └─ unknown or error ─► message → END
+START → identifyIntent ─┬─ schedule ─────────► message → END
+                        ├─ cancel ───────────► message → END
+                        ├─ suggestSpecialty ─► message → END
+                        └─ unknown, error or safety alert ─► message → END
 ```
 
 | Node | Responsibility |
@@ -72,6 +73,7 @@ START → identifyIntent ─┬─ schedule ─► message → END
 | `identifyIntent` | Loads the clinic's doctors from the API, then asks the model for a structured result: intent (`schedule`, `cancel`, `unknown`) and the appointment fields |
 | `schedule` | Checks the required fields (doctor, datetime, patient name or CPF) and creates the appointment |
 | `cancel` | Cancels by appointment id, or by doctor, datetime, and patient |
+| `suggestSpecialty` | When the user describes a reason or asks which specialty to see without naming a doctor or specialty, retrieves passages from `docs/rag` by embeddings and asks the model for one listed specialty supported by them. Nothing is booked: the reply asks the user to confirm |
 | `message` | Writes the reply from the outcome. Falls back to a fixed message if the reply is empty or contains an id |
 
 The graph state (`GraphState`) is declared in the same file. Nodes return partial state updates.

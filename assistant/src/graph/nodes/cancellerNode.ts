@@ -21,9 +21,44 @@ const CancelRequiredFieldsSchema = z
     },
   )
 
+const MISSING_FIELD_ERRORS = {
+  patientCpf: 'Patient CPF is required',
+  doctor: 'Doctor name or CRM is required',
+  datetime: 'Appointment datetime is required',
+} as const
+
+type MissingField = keyof typeof MISSING_FIELD_ERRORS
+
+function findMissingFields(state: GraphState): MissingField[] {
+  const missing: MissingField[] = []
+  if (!state.patientCpf?.trim()) {
+    missing.push('patientCpf')
+  }
+  if (!state.appointmentId) {
+    if (!state.doctorCrm?.trim() && !state.doctorName?.trim()) {
+      missing.push('doctor')
+    }
+    if (!state.datetime) {
+      missing.push('datetime')
+    }
+  }
+  return missing
+}
+
 export function createCancellerNode(appointmentService: AppointmentService) {
   return async (state: GraphState): Promise<Partial<GraphState>> => {
     try {
+      const missingFields = findMissingFields(state)
+      if (missingFields.length > 0) {
+        return {
+          actionSuccess: false,
+          actionError: missingFields
+            .map((field) => MISSING_FIELD_ERRORS[field])
+            .join(', '),
+          missingFields,
+        }
+      }
+
       const validation = CancelRequiredFieldsSchema.safeParse(state)
       if (!validation.success) {
         const errorMessages = validation.error.errors

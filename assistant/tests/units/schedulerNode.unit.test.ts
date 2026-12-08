@@ -159,4 +159,27 @@ describe('scheduler node', () => {
     assert.equal(calls.length, 0)
     assert.equal(result.actionError, 'Appointment datetime is required')
   })
+
+  it('asks for every missing field at once', async () => {
+    const { calls, service } = spyService()
+
+    const result = await createSchedulerNode(service, NOW)(
+      state({ patientCpf: undefined, datetime: undefined, doctorName: undefined }),
+    )
+
+    assert.equal(calls.length, 0)
+    assert.deepEqual(result.missingFields, ['patientCpf', 'datetime', 'doctor'])
+    assert.equal(
+      result.actionError,
+      'Patient CPF is required, Appointment datetime is required, Doctor name, CRM or specialty is required',
+    )
+  })
+
+  it('lists only the field that is still missing', async () => {
+    const { service } = spyService()
+
+    const result = await createSchedulerNode(service, NOW)(state({ datetime: undefined }))
+
+    assert.deepEqual(result.missingFields, ['datetime'])
+  })
 })

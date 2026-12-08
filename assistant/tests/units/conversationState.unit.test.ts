@@ -42,7 +42,7 @@ function graphWith(intentData: Record<string, unknown>) {
     },
   } as unknown as AppointmentService
 
-  return { prompts, booked, graph: buildAppointmentGraph(llm, service, clock) }
+  return { prompts, booked, graph: buildAppointmentGraph(llm, service, clock, { search: async () => [] }) }
 }
 
 describe('conversation state', () => {

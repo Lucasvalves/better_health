@@ -14,6 +14,7 @@ import {
   mergeDateTimeParts,
   parseDateTimeFromText,
 } from '../../services/dateTimeTextParser.ts'
+import { findCrmInText } from '../../services/crmTextParser.ts'
 import { OpenRouterService } from '../../services/openRouterService.ts'
 import {
   findSpecialtyInText,
@@ -35,11 +36,15 @@ const HISTORY_MESSAGE_MAX_LENGTH = 500
 const RESET_RUN_STATE: Partial<GraphState> = {
   intent: undefined,
   safetyAlert: undefined,
+  specialtyGuidance: undefined,
+  suggestedSpecialty: undefined,
+  suggestionReason: undefined,
   doctorName: undefined,
   doctorCrm: undefined,
   specialtyName: undefined,
   doctorOptions: undefined,
   datetime: undefined,
+  missingFields: undefined,
   patientName: undefined,
   patientCpf: undefined,
   appointmentId: undefined,
@@ -58,6 +63,33 @@ function buildHistory(messages: GraphState['messages']): ConversationMessage[] {
       role: message.type === 'human' ? ('user' as const) : ('assistant' as const),
       content: message.text.slice(0, HISTORY_MESSAGE_MAX_LENGTH),
     }))
+}
+
+function normalizeWords(text: string): string[] {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+}
+
+export function sanitizeReason(
+  reason: string | undefined,
+  userTexts: string[],
+): string | undefined {
+  const value = reason?.trim()
+  if (!value || /\d/.test(value)) {
+    return undefined
+  }
+
+  const reasonWords = normalizeWords(value).filter((word) => word.length >= 3)
+  if (reasonWords.length === 0) {
+    return undefined
+  }
+
+  const userWords = new Set(userTexts.flatMap(normalizeWords))
+  return reasonWords.every((word) => userWords.has(word)) ? value : undefined
 }
 
 export function createIdentifyIntentNode(
@@ -115,9 +147,18 @@ export function createIdentifyIntentNode(
         minute: minute ?? undefined,
       })
 
+      const userTexts = [
+        ...history
+          .filter((message) => message.role === 'user')
+          .map((message) => message.content),
+        input,
+      ]
+
       return {
         ...RESET_RUN_STATE,
         ...intentData,
+        doctorCrm: intentData.doctorCrm?.trim() || findCrmInText(input),
+        reason: sanitizeReason(intentData.reason, userTexts),
         specialtyName:
           findSpecialtyInText(input, specialties) ??
           pickListedSpecialty(intentData.specialtyName, specialties),

@@ -214,4 +214,59 @@ describe('identify intent node', () => {
       timeZone: 'America/Sao_Paulo',
     })
   })
+
+  it('clears the previous suggestion and keeps the guidance flag from the model', async () => {
+    const result = await nodeWith({ intent: 'schedule', safetyAlert: false, specialtyGuidance: true })({
+      messages: [new HumanMessage('Tenho uma irritação na pele')],
+      suggestedSpecialty: 'Dermatologia',
+      suggestionReason: 'É a área que cuida da pele.',
+    })
+
+    assert.equal(result.specialtyGuidance, true)
+    assert.equal(result.suggestedSpecialty, undefined)
+    assert.equal(result.suggestionReason, undefined)
+  })
+
+  it('reads the CRM from the text when the model misses it and drops a date given as reason', async () => {
+    const result = await nodeWith({
+      intent: 'schedule',
+      safetyAlert: false,
+      patientCpf: '06461740538',
+      reason: '10/12 as 14 horas',
+    })({
+      messages: [new HumanMessage('CPF 06461740538. CRM 6093, dia da consulta 10/12 as 14 horas.')],
+    })
+
+    assert.equal(result.doctorCrm, '6093')
+    assert.equal(result.reason, undefined)
+    assert.equal(result.datetime, '2026-12-10T17:00:00.000Z')
+  })
+
+  it('keeps the CRM given by the model', async () => {
+    const result = await nodeWith({ intent: 'schedule', safetyAlert: false, doctorCrm: '45678/SP' })({
+      messages: [new HumanMessage('com o CRM 6093')],
+    })
+
+    assert.equal(result.doctorCrm, '45678/SP')
+  })
+
+  it('keeps a reason only when the user said it', async () => {
+    const said = await nodeWith({ intent: 'schedule', safetyAlert: false, reason: 'manchas na mão' })({
+      messages: [new HumanMessage('Olá, meu nome é Lucas e eu estou com uma manchas na minha mão')],
+    })
+    const fieldName = await nodeWith({ intent: 'schedule', safetyAlert: false, reason: 'hour' })({
+      messages: [new HumanMessage('dia 10 as 14 horas')],
+    })
+    const fromHistory = await nodeWith({ intent: 'schedule', safetyAlert: false, reason: 'irritação na pele' })({
+      messages: [
+        new HumanMessage('Tenho uma irritação na pele'),
+        new AIMessage('Qual seu CPF?'),
+        new HumanMessage('06461740538'),
+      ],
+    })
+
+    assert.equal(said.reason, 'manchas na mão')
+    assert.equal(fieldName.reason, undefined)
+    assert.equal(fromHistory.reason, 'irritação na pele')
+  })
 })

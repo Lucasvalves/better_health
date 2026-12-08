@@ -26,12 +26,50 @@ const CreatedAppointmentSchema = z.object({
   doctors_id: z.string().min(1),
 })
 
+const MISSING_FIELD_ERRORS = {
+  patientCpf: 'Patient CPF is required',
+  datetime: 'Appointment datetime is required',
+  doctor: 'Doctor name, CRM or specialty is required',
+} as const
+
+type MissingField = keyof typeof MISSING_FIELD_ERRORS
+
+function findMissingFields(state: GraphState): MissingField[] {
+  const missing: MissingField[] = []
+  if (!state.patientCpf?.trim()) {
+    missing.push('patientCpf')
+  }
+  if (!state.datetime) {
+    missing.push('datetime')
+  }
+  if (
+    !state.doctorCrm?.trim() &&
+    !state.doctorName?.trim() &&
+    !state.specialtyName?.trim()
+  ) {
+    missing.push('doctor')
+  }
+  return missing
+}
+
 export function createSchedulerNode(
   appointmentService: AppointmentService,
   now: () => Date = () => new Date(),
 ) {
   return async (state: GraphState): Promise<Partial<GraphState>> => {
     try {
+      const missingFields = findMissingFields(state)
+      if (missingFields.length > 0) {
+        return {
+          actionSuccess: false,
+          actionError: missingFields
+            .map((field) => MISSING_FIELD_ERRORS[field])
+            .join(', '),
+          missingFields,
+          doctorOptions: undefined,
+        }
+      }
+
       const validation = ScheduleRequiredFieldsSchema.safeParse(state)
 
       if (!validation.success) {

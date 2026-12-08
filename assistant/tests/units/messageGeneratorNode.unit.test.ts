@@ -113,4 +113,20 @@ describe('message generator node', () => {
 
     assert.equal(result.messages!.at(-1)!.text, FALLBACK)
   })
+
+  it('sends the missing fields so the reply asks for all of them', async () => {
+    const prompts: string[] = []
+
+    await createMessageGeneratorNode(llmCapturingPrompt(prompts))({
+      messages: [new HumanMessage('Quero marcar uma consulta')],
+      intent: 'schedule',
+      actionSuccess: false,
+      actionError: 'Patient CPF is required, Appointment datetime is required',
+      missingFields: ['patientCpf', 'datetime'],
+    })
+
+    const payload = JSON.parse(prompts[0]!)
+    assert.equal(payload.scenario, 'schedule_error')
+    assert.deepEqual(payload.details.missingFields, ['patientCpf', 'datetime'])
+  })
 })

@@ -11,9 +11,47 @@ import {
 import { OpenRouterService } from '../../services/openRouterService.ts'
 import type { GraphState } from '../graph.ts'
 import { AIMessage } from 'langchain'
+import { needsSpecialtySuggestion } from './specialtySuggesterNode.ts'
 
 const UUID_PATTERN =
   /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+
+function buildSuggestionPrompt(state: GraphState): string {
+  return getUserPromptTemplate({
+    scenario: state.suggestedSpecialty
+      ? 'specialty_suggestion'
+      : 'specialty_suggestion_none',
+    details: {
+      suggestedSpecialty: state.suggestedSpecialty,
+      suggestionReason: state.suggestionReason,
+      patientName: state.patientName,
+    },
+  })
+}
+
+function buildActionPrompt(state: GraphState, timeZone: string): string {
+  const hasSucceeded = state.actionSuccess ? 'success' : 'error'
+  const scenario =
+    state.intent && state.intent !== 'unknown'
+      ? `${state.intent}_${hasSucceeded}`
+      : 'unknown'
+  const confirmed = state.appointmentData as { date?: string } | undefined
+  const when = confirmed?.date ?? state.datetime
+  const details = {
+    doctorName: state.doctorName,
+    datetime: when ? formatLocalDateTime(when, timeZone) : undefined,
+    patientName: state.patientName,
+    ...(state.actionSuccess
+      ? {}
+      : {
+          error: state.actionError ?? state.error,
+          missingFields: state.missingFields,
+          doctorOptions: state.doctorOptions,
+        }),
+  }
+
+  return getUserPromptTemplate({ scenario, details })
+}
 
 export function createMessageGeneratorNode(
   llmClient: OpenRouterService,
@@ -27,27 +65,10 @@ export function createMessageGeneratorNode(
     }
 
     try {
-      const hasSucceeded = state.actionSuccess ? 'success' : 'error'
-      const scenario =
-        state.intent && state.intent !== 'unknown'
-          ? `${state.intent}_${hasSucceeded}`
-          : 'unknown'
-      const confirmed = state.appointmentData as { date?: string } | undefined
-      const when = confirmed?.date ?? state.datetime
-      const details = {
-        doctorName: state.doctorName,
-        datetime: when ? formatLocalDateTime(when, timeZone) : undefined,
-        patientName: state.patientName,
-        ...(state.actionSuccess
-          ? {}
-          : {
-              error: state.actionError ?? state.error,
-              doctorOptions: state.doctorOptions,
-            }),
-      }
-
       const systemPrompt = getSystemPrompt()
-      const userPrompt = getUserPromptTemplate({ scenario, details })
+      const userPrompt = needsSpecialtySuggestion(state)
+        ? buildSuggestionPrompt(state)
+        : buildActionPrompt(state, timeZone)
 
       const result = await llmClient.generateStructured(
         systemPrompt,

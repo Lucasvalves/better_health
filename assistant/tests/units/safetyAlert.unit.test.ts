@@ -51,10 +51,19 @@ function fakes(intentData: Record<string, unknown>) {
 
   return {
     calls,
-    graph: buildAppointmentGraph(llm, service, {
-      timeZone: 'America/Sao_Paulo',
-      now: () => new Date('2026-11-12T12:00:00.000Z'),
-    }),
+    graph: buildAppointmentGraph(
+      llm,
+      service,
+      {
+        timeZone: 'America/Sao_Paulo',
+        now: () => new Date('2026-11-12T12:00:00.000Z'),
+      },
+      {
+        search: async () => {
+          throw new Error('knowledge base must not run')
+        },
+      },
+    ),
   }
 }
 
