@@ -1,7 +1,23 @@
 import { config } from '../config.ts'
 import { AppointmentService } from '../services/appointmentService.ts'
-import { OpenRouterService } from '../services/openRouterService.ts'
+import {
+  createOpenRouterEmbeddings,
+  OpenRouterService,
+} from '../services/openRouterService.ts'
+import { SpecialtyKnowledgeBase } from '../services/specialtyKnowledgeBase.ts'
 import { buildAppointmentGraph } from './graph.ts'
+
+let knowledgeBase: SpecialtyKnowledgeBase | undefined
+
+function getKnowledgeBase(): SpecialtyKnowledgeBase {
+  knowledgeBase ??= new SpecialtyKnowledgeBase({
+    embedder: createOpenRouterEmbeddings(config),
+    directory: config.rag.docsDir,
+    topK: config.rag.topK,
+    minScore: config.rag.minScore,
+  })
+  return knowledgeBase
+}
 
 export function resolveAuthToken(authToken?: string): string {
   const token = authToken?.trim() || config.betterHealthDevToken.trim()
@@ -20,9 +36,12 @@ export function buildGraph(authToken?: string) {
     baseUrl: config.betterHealthApiUrl,
     authToken: token,
   })
-  return buildAppointmentGraph(llmClient, appointmentService, {
-    timeZone: config.timeZone,
-  })
+  return buildAppointmentGraph(
+    llmClient,
+    appointmentService,
+    { timeZone: config.timeZone },
+    getKnowledgeBase(),
+  )
 }
 
 export const graph = async (runtime?: {
