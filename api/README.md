@@ -12,7 +12,8 @@ Copy `.env.default` to `.env` and fill it in:
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Prisma connection string, e.g. `postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public` |
+| `DATABASE_URL` | Pooled Neon connection string used by the app (host has `-pooler`), e.g. `postgresql://USER:PASSWORD@ep-xxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require` |
+| `DATABASE_URL_UNPOOLED` | Direct Neon connection string used by Prisma Migrate (same URL without `-pooler`) |
 | `ACCESS_KEY_TOKEN` | Secret used to sign and verify JWTs |
 | `PORT` | HTTP port (defaults to `3333`) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | S3 credentials, only needed for avatar upload |
