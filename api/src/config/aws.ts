@@ -1,9 +1,5 @@
-import AWS from 'aws-sdk'
+import { S3Client } from '@aws-sdk/client-s3'
 
-AWS.config.credentials = new AWS.EnvironmentCredentials('AWS');
+const s3 = new S3Client({ region: process.env.AWS_REGION })
 
-AWS.config.update({ region:process.env.AWS_REGION });
-
-const s3 = new AWS.S3();
-
-export { s3 };
+export { s3 }

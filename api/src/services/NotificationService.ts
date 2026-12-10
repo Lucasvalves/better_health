@@ -1,10 +1,10 @@
-import AWS from 'aws-sdk'
+import {
+	SESClient,
+	SendEmailCommand,
+	SendEmailCommandInput,
+} from '@aws-sdk/client-ses'
 
-const ses = new AWS.SES({
-	accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-	secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-	region: process.env.AWS_REGION,
-})
+const ses = new SESClient({ region: process.env.AWS_REGION })
 
 interface ISendAppointmentEmail {
 	patientName: string
@@ -28,7 +28,7 @@ class NotificationService {
 			timeZone: 'America/Sao_Paulo',
 		}).format(date)
 
-		const params: AWS.SES.SendEmailRequest = {
+		const params: SendEmailCommandInput = {
 			Source: process.env.SES_FROM_EMAIL!,
 			Destination: {
 				ToAddresses: [patientEmail],
@@ -45,7 +45,7 @@ class NotificationService {
 			},
 		}
 
-		await ses.sendEmail(params).promise()
+		await ses.send(new SendEmailCommand(params))
 	}
 }
 

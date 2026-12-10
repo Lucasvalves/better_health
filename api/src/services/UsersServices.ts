@@ -2,6 +2,7 @@ import { compare, hash } from 'bcrypt'
 import { ICreate, IUpdate } from '../interfaces/UserInterface'
 import { UsersRepository } from '../repositories/UsersRepository'
 import { sign } from 'jsonwebtoken'
+import { Upload } from '@aws-sdk/lib-storage'
 import { s3 } from '../config/aws'
 import { v4 as uuid } from 'uuid'
 
@@ -81,13 +82,18 @@ class UsersServices {
 		}
 		if (avatar_url) {
 			const uploadImage = avatar_url?.buffer
-			const uploadS3 = await s3
-				.upload({
+			const uploadS3 = await new Upload({
+				client: s3,
+				params: {
 					Bucket: 'better-health',
 					Key: `${uuid()}-${avatar_url?.originalname}`,
 					Body: uploadImage,
-				})
-				.promise()
+				},
+			}).done()
+
+			if (!uploadS3.Location) {
+				throw new Error('Não foi possível enviar a imagem.')
+			}
 
 			const result = await this.usersRepository.update(
 				uploadS3.Location,
