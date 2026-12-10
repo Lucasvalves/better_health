@@ -8,26 +8,19 @@ import { AppointmentsRepository } from '../repositories/AppointmentsRepository'
 import { DoctorsRepository } from '../repositories/DoctorsRepository'
 import { TimesRepository } from '../repositories/TimesRepository'
 import { SpecialtiesRepository } from '../repositories/SpecialtiesRepository'
+import { getMinutes, addMinutes } from 'date-fns'
+import { breakTimeRange, splitByvalue, chunk } from '../utils/util'
 import {
-	getMinutes,
-	add,
-	isBefore,
-	addDays,
-	addHours,
-	format,
-	endOfDay,
-	startOfDay,
-	getHours,
-	getDay,
-	addMinutes,
-} from 'date-fns'
-import {
-	breakTimeRange,
-	addMinutesToDate,
-	splitByvalue,
-	chunk,
-	normalize,
-} from '../utils/util'
+	addDaysToKey,
+	clinicDateKey,
+	clinicDateTimeToUtc,
+	clinicDayRange,
+	clinicTime,
+	clinicWeekday,
+	formatKeyBR,
+	wallClockTime,
+	weekdayOfKey,
+} from '../utils/clinicTime'
 import { PatientsRepository } from '../repositories/PatientsRepository'
 import { appointmentQueue } from '../queues/appointmentQueue'
 
@@ -60,24 +53,31 @@ class AppointmentsServices {
 			throw new Error('Paciente inválido.')
 		}
 
-		const dayOfWeek = getDay(date)
+		const appointmentStart = new Date(date)
+		const dayOfWeek = clinicWeekday(appointmentStart)
 
 		const doctorTimes = await this.timesRepository.findByDoctorAndDay(
 			doctors_id,
 			dayOfWeek,
-			new Date(date),
+			appointmentStart,
 		)
 
 		if (doctorTimes.length === 0) {
 			throw new Error('O médico não possui agenda neste dia.')
 		}
 
-		const appointmentStart = new Date(date)
-		const appointmentEnd = addMinutes(date, getMinutes(specialty.duration))
+		const appointmentEnd = addMinutes(
+			appointmentStart,
+			getMinutes(specialty.duration),
+		)
+		const appointmentDay = clinicDateKey(appointmentStart)
 
 		const fitsInSchedule = doctorTimes.some((t) => {
-			const start = normalize(appointmentStart, new Date(t.startHour))
-			const end = normalize(appointmentStart, new Date(t.endHour))
+			const start = clinicDateTimeToUtc(
+				appointmentDay,
+				wallClockTime(t.startHour),
+			)
+			const end = clinicDateTimeToUtc(appointmentDay, wallClockTime(t.endHour))
 
 			return appointmentStart >= start && appointmentEnd <= end
 		})
@@ -125,10 +125,8 @@ class AppointmentsServices {
 
 	async index({ range, specialties_id }: IFilter) {
 		if (range.start != undefined && range.end != undefined) {
-			let start = range.start
-			let end = range.end
-			start = startOfDay(new Date(start))
-			end = endOfDay(new Date(end))
+			const start = clinicDayRange(range.start).start
+			const end = clinicDayRange(range.end).end
 
 			const result = await this.appointmentsRepository.find({
 				specialties_id,
@@ -148,24 +146,33 @@ class AppointmentsServices {
 		}
 		const schedule = []
 		let doctrs: IObject = []
-		let lastDay = new Date(date)
-		const tomorow = addDays(new Date(), 1)
+		const now = new Date()
+		const tomorrowKey = addDaysToKey(clinicDateKey(now), 1)
+		const requestedKey = clinicDateKey(date)
+		const firstKey = requestedKey > tomorrowKey ? requestedKey : tomorrowKey
 
 		const minutesDuration = getMinutes(specialty.duration)
 
 		const timers = await this.timesRepository.allTimes()
-		let dayWeekAvailable: boolean
 
 		for (let i = 0; i <= 365 && schedule.length <= 7; i++) {
+			const dayKey = addDaysToKey(firstKey, i)
+			const weekday = weekdayOfKey(dayKey)
+			const middayOfDay = clinicDateTimeToUtc(dayKey, '12:00')
+
 			const validSpaces = timers.filter((timer) => {
-				const timerString = timer.days.toString()
-				dayWeekAvailable = timerString.includes(
-					lastDay.getDay().toLocaleString('pt-BR'),
+				const coversDay =
+					timer.startDate <= middayOfDay && timer.endDate >= middayOfDay
+				const isValidNow =
+					timer.validFrom <= now &&
+					(timer.validUntil === null || timer.validUntil >= now)
+
+				return (
+					timer.days === weekday &&
+					timer.specialties_id === specialties_id &&
+					coversDay &&
+					isValidNow
 				)
-
-				const serviceAvailable = timer.specialties_id.includes(specialties_id)
-
-				return dayWeekAvailable && serviceAvailable
 			})
 
 			if (validSpaces.length > 0) {
@@ -179,9 +186,9 @@ class AppointmentsServices {
 					allDayTimers[doctors_id] = [
 						...allDayTimers[doctors_id],
 						...breakTimeRange(
-							format(lastDay, 'yyyy-MM-dd'),
-							format(addHours(space.startHour, +3), 'HH:mm'),
-							format(addHours(space.endHour, +3), 'HH:mm'),
+							dayKey,
+							wallClockTime(space.startHour),
+							wallClockTime(space.endHour),
 							minutesDuration,
 						),
 					]
@@ -189,15 +196,17 @@ class AppointmentsServices {
 				for (let doctors_id of Object.keys(allDayTimers)) {
 					const schedules = await this.appointmentsRepository.findByDoctorsId(
 						doctors_id,
-						lastDay,
+						middayOfDay,
 					)
 
 					let busySchedules: IObject = schedules
 						.map((schedule) => ({
-							start: format(addHours(schedule.date, +3), 'HH:mm'),
-							end: addMinutesToDate(
-								addHours(schedule.date, +3),
-								schedule.Specialties.duration,
+							start: clinicTime(schedule.date),
+							end: clinicTime(
+								addMinutes(
+									schedule.date,
+									getMinutes(schedule.Specialties.duration),
+								),
 							),
 						}))
 						.flat()
@@ -221,16 +230,12 @@ class AppointmentsServices {
 				}
 				const doctorsTotal = Object.keys(allDayTimers).length
 				if (doctorsTotal > 0) {
-					if (isBefore(tomorow, lastDay)) {
-						doctrs.push(Object.keys(allDayTimers))
-						schedule.push({
-							[format(lastDay, 'dd-MM-yyyy')]: allDayTimers,
-						})
-					}
+					doctrs.push(Object.keys(allDayTimers))
+					schedule.push({
+						[formatKeyBR(dayKey)]: allDayTimers,
+					})
 				}
 			}
-
-			lastDay = add(lastDay, { days: 1 })
 		}
 
 		doctrs = [...new Set(doctrs.flat())]
