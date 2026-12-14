@@ -13,7 +13,8 @@
     "test:unit": "node --inspect --test tests/**/*unit.test.ts",
     "test:e2e:dev": "node --inspect --env-file .env --test --watch tests/**/*e2e.test.ts",
     "test:e2e": "node --inspect --env-file .env --test tests/**/*e2e.test.ts",
-    "langgraph:serve": "npx @langchain/langgraph-cli dev"
+    "langgraph:serve": "npx @langchain/langgraph-cli dev",
+    "build": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=api/index.js && mkdir -p public"
   },
   "keywords": [
     "langchain",
@@ -34,7 +35,8 @@
     "langchain": "^1.5.18"
   },
   "devDependencies": {
-    "@types/node": "^24.10.12"
+    "@types/node": "^24.10.12",
+    "esbuild": "^0.28.2"
   },
   "engines": {
     "node": ">=24.10.0"
