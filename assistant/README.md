@@ -41,6 +41,7 @@ curl -X POST http://localhost:3001/chat \
 | `npm run test:e2e` | Route tests (load `.env`) |
 | `npm test` | All tests (load `.env`) |
 | `npm run langgraph:serve` | LangGraph Studio for the `medical_appointments` graph |
+| `npm run build` | Bundles `src/vercel.ts` into `api/index.js` for Vercel |
 
 ---
 
@@ -111,6 +112,18 @@ langgraph.json          # Graph entry for LangGraph Studio
 To support a new action, add a node in `src/graph/nodes/`, extend the `intent` enum in `graph.ts` and `prompts/v1/identifyIntent.ts`, wire the node and its edge in `buildAppointmentGraph`, and add a scenario to `prompts/v1/messageGenerator.ts`. Calls to new API endpoints go through `betterHealthApiClient.ts`.
 
 The model list and temperature are in `src/config.ts`.
+
+---
+
+## Deploy on Vercel
+
+Vercel compiles each TypeScript file on its own and keeps `.ts` import paths, which breaks at runtime. So the deploy uses a bundle instead of `src/index.ts`:
+
+- `src/vercel.ts` exports a request handler that forwards to the same Fastify app (`createServer`).
+- `npm run build` bundles it with esbuild into `api/index.js` (not committed).
+- `vercel.json` routes every path to that function, includes `docs/rag/` in it and sets `maxDuration` to 120 seconds.
+
+Create the Vercel project with **Root Directory** set to `assistant` and set `OPENROUTER_API_KEY` and `BETTER_HEALTH_API_URL` (plus the optional LangSmith variables). Do not set `BETTER_HEALTH_DEV_TOKEN` in production.
 
 ---
 
