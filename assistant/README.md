@@ -120,8 +120,8 @@ The model list and temperature are in `src/config.ts`.
 Vercel compiles each TypeScript file on its own and keeps `.ts` import paths, which breaks at runtime. So the deploy uses a bundle instead of `src/index.ts`:
 
 - `src/vercel.ts` exports a request handler that forwards to the same Fastify app (`createServer`).
-- `npm run build` bundles it with esbuild into `api/index.js` (not committed).
-- `vercel.json` routes every path to that function, includes `docs/rag/` in it and sets `maxDuration` to 120 seconds.
+- `npm run build` (`scripts/build-vercel.mjs`) bundles it and its dependencies with esbuild and writes a [Build Output API](https://vercel.com/docs/build-output-api/v3) function to `.vercel/output` (not committed): the bundle, a copy of `docs/rag/`, a `maxDuration` of 120 seconds and a route that sends every path to the function.
+- `vercel.json` only sets the build command, so Vercel deploys `.vercel/output` as is.
 
 Create the Vercel project with **Root Directory** set to `assistant` and set `OPENROUTER_API_KEY` and `BETTER_HEALTH_API_URL` (plus the optional LangSmith variables). Do not set `BETTER_HEALTH_DEV_TOKEN` in production.
 

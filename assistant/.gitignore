@@ -10,5 +10,4 @@ outputs/
 .langgraph_api
 
 # Vercel build output
-api/
-public/
+.vercel/
